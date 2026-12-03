@@ -1673,6 +1673,18 @@
             "uid": "${datasource}"
           },
           "refId": "E",
+          "expr": "sum by (coherence_service, name) (label_replace(rate(coherence_storage_manager_remove_count{cluster=\"$cluster\", coherence_service=~\"$service\", cache=~\"$cache\"}[5m]), \"name\", \"$1\", \"cache\", \"(.*)\"))",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "F",
           "expr": "sum by (coherence_service, name) (rate(coherence_cache_hits{cluster=\"$cluster\", tier=\"back\", coherence_service=~\"$service\", name=~\"$cache\"}[5m])) / (sum by (coherence_service, name) (rate(coherence_cache_hits{cluster=\"$cluster\", tier=\"back\", coherence_service=~\"$service\", name=~\"$cache\"}[5m])) + sum by (coherence_service, name) (rate(coherence_cache_misses{cluster=\"$cluster\", tier=\"back\", coherence_service=~\"$service\", name=~\"$cache\"}[5m])) > 0)",
           "editorMode": "code",
           "range": false,
@@ -1698,7 +1710,8 @@
               "Value #B": 3,
               "Value #C": 4,
               "Value #D": 5,
-              "Value #E": 6
+              "Value #E": 6,
+              "Value #F": 7
             },
             "renameByName": {
               "coherence_service": "Service",
@@ -1707,7 +1720,8 @@
               "Value #B": "Data size",
               "Value #C": "Gets / s",
               "Value #D": "Puts / s",
-              "Value #E": "Hit ratio"
+              "Value #E": "Removes / s",
+              "Value #F": "Hit ratio"
             }
           }
         }
@@ -1765,6 +1779,18 @@
             "matcher": {
               "id": "byName",
               "options": "Puts / s"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Removes / s"
             },
             "properties": [
               {
@@ -1845,7 +1871,7 @@
           }
         ]
       },
-      "description": "Back-tier (storage) view of each cache. Rates are over the last 5 minutes."
+      "description": "Back-tier (storage) view of each cache. Rates are over the last 5 minutes. Removes / s comes from the StorageManager RemoveCount (remove, invoke, clear; expiry and evictions are not included)."
     },
     {
       "type": "timeseries",
@@ -1909,6 +1935,18 @@
           "range": true,
           "instant": false,
           "legendFormat": "misses"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "E",
+          "expr": "sum(rate(coherence_storage_manager_remove_count{cluster=\"$cluster\", coherence_service=~\"$service\", cache=~\"$cache\"}[$__rate_interval]))",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "legendFormat": "removes"
         }
       ],
       "fieldConfig": {
@@ -4017,6 +4055,6 @@
   "timezone": "browser",
   "title": "Oracle Coherence - Cluster Overview",
   "uid": "oracle-coherence-overview",
-  "version": 1,
+  "version": 2,
   "weekStart": ""
 }
