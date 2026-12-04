@@ -1261,7 +1261,7 @@
     {
       "type": "table",
       "id": 15,
-      "title": "Services",
+      "title": "Totals per service",
       "datasource": {
         "type": "loki",
         "uid": "${datasource}"
@@ -1293,12 +1293,12 @@
       ],
       "transformations": [
         {
-          "id": "joinByLabels",
+          "id": "groupingToMatrix",
           "options": {
-            "value": "metric",
-            "join": [
-              "service"
-            ]
+            "columnField": "metric",
+            "rowField": "service",
+            "valueField": "Value #A",
+            "emptyValue": "null"
           }
         },
         {
@@ -1317,18 +1317,16 @@
         {
           "id": "organize",
           "options": {
-            "excludeByName": {
-              "Time": true
-            },
+            "excludeByName": {},
             "indexByName": {
-              "service": 0,
+              "service\\metric": 0,
               "error": 1,
               "warn": 2,
               "lines": 3,
               "Error ratio": 4
             },
             "renameByName": {
-              "service": "Service",
+              "service\\metric": "Service",
               "error": "Errors",
               "warn": "Warnings",
               "lines": "Log lines"
@@ -2159,6 +2157,6 @@
   "timezone": "browser",
   "title": "Kubernetes - Logs overview",
   "uid": "k8s-logs-overview",
-  "version": 4,
+  "version": 5,
   "weekStart": ""
 }
