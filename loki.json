@@ -12,30 +12,10 @@
         "iconColor": "rgba(0, 211, 255, 1)",
         "name": "Annotations & Alerts",
         "type": "dashboard"
-      },
-      {
-        "datasource": {
-          "type": "loki",
-          "uid": "${datasource}"
-        },
-        "enable": true,
-        "hide": false,
-        "iconColor": "orange",
-        "name": "Member departures",
-        "expr": "$selector |= \"left Cluster with senior member\" | regexp `member=(?P<logger>\\d+)\\):.* with senior member (?P<senior>\\d+)` | label_format by_senior=`{{ if eq .logger .senior }}yes{{ end }}` | by_senior=\"yes\"",
-        "instant": false,
-        "titleFormat": "Member left the cluster",
-        "textFormat": "",
-        "tagKeys": "",
-        "target": {
-          "refId": "Anno",
-          "expr": "$selector |= \"left Cluster with senior member\" | regexp `member=(?P<logger>\\d+)\\):.* with senior member (?P<senior>\\d+)` | label_format by_senior=`{{ if eq .logger .senior }}yes{{ end }}` | by_senior=\"yes\"",
-          "queryType": "range"
-        }
       }
     ]
   },
-  "description": "Oracle Coherence cluster health from Loki logs only (default Coherence log format).",
+  "description": "Info / warnings / errors of every Kubernetes service and pod, from Loki. Every chart links to the log lines.",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
@@ -44,7 +24,7 @@
   "panels": [
     {
       "type": "row",
-      "title": "Overview",
+      "title": "Overview  (click a tile or any chart to show the matching log lines at the bottom)",
       "id": 1,
       "collapsed": false,
       "gridPos": {
@@ -58,13 +38,13 @@
     {
       "type": "stat",
       "title": "Errors",
-      "description": "Coherence <Error> lines.",
+      "description": "error, critical and fatal lines in the time range.",
       "datasource": {
         "type": "loki",
         "uid": "${datasource}"
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 0,
         "y": 1
@@ -76,51 +56,51 @@
             "uid": "${datasource}"
           },
           "refId": "A",
-          "expr": "sum(count_over_time($selector |= \"Oracle Coherence\" |= \"<Error>\" [$__range])) or vector(0)",
+          "expr": "sum(count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\"} $level_parser | detected_level=~\"error|critical|fatal\" [$__auto]))",
           "editorMode": "code",
-          "queryType": "instant"
+          "queryType": "range"
         }
       ],
       "fieldConfig": {
         "defaults": {
           "unit": "short",
+          "noValue": "0",
           "mappings": [],
+          "links": [
+            {
+              "title": "Show error logs",
+              "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_parser:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=error&var-level=critical&var-level=fatal",
+              "targetBlank": false
+            }
+          ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
                 "color": "green",
                 "value": null
-              },
-              {
-                "color": "orange",
-                "value": 1
-              },
-              {
-                "color": "red",
-                "value": 10
               }
             ]
           },
           "color": {
-            "mode": "thresholds"
-          },
-          "decimals": 0
+            "mode": "fixed",
+            "fixedColor": "red"
+          }
         },
         "overrides": []
       },
       "options": {
         "reduceOptions": {
           "calcs": [
-            "lastNotNull"
+            "sum"
           ],
           "fields": "",
           "values": false
         },
         "orientation": "auto",
         "textMode": "value",
-        "colorMode": "background",
-        "graphMode": "none",
+        "colorMode": "value",
+        "graphMode": "area",
         "justifyMode": "center",
         "wideLayout": true,
         "showPercentChange": false
@@ -130,13 +110,13 @@
     {
       "type": "stat",
       "title": "Warnings",
-      "description": "Coherence <Warning> lines.",
+      "description": "",
       "datasource": {
         "type": "loki",
         "uid": "${datasource}"
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 4,
         "y": 1
@@ -148,51 +128,51 @@
             "uid": "${datasource}"
           },
           "refId": "A",
-          "expr": "sum(count_over_time($selector |= \"Oracle Coherence\" |= \"<Warning>\" [$__range])) or vector(0)",
+          "expr": "sum(count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\"} $level_parser | detected_level=\"warn\" [$__auto]))",
           "editorMode": "code",
-          "queryType": "instant"
+          "queryType": "range"
         }
       ],
       "fieldConfig": {
         "defaults": {
           "unit": "short",
+          "noValue": "0",
           "mappings": [],
+          "links": [
+            {
+              "title": "Show warning logs",
+              "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_parser:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=warn",
+              "targetBlank": false
+            }
+          ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
                 "color": "green",
                 "value": null
-              },
-              {
-                "color": "orange",
-                "value": 20
-              },
-              {
-                "color": "red",
-                "value": 200
               }
             ]
           },
           "color": {
-            "mode": "thresholds"
-          },
-          "decimals": 0
+            "mode": "fixed",
+            "fixedColor": "orange"
+          }
         },
         "overrides": []
       },
       "options": {
         "reduceOptions": {
           "calcs": [
-            "lastNotNull"
+            "sum"
           ],
           "fields": "",
           "values": false
         },
         "orientation": "auto",
         "textMode": "value",
-        "colorMode": "background",
-        "graphMode": "none",
+        "colorMode": "value",
+        "graphMode": "area",
         "justifyMode": "center",
         "wideLayout": true,
         "showPercentChange": false
@@ -201,14 +181,14 @@
     },
     {
       "type": "stat",
-      "title": "Member departures",
-      "description": "'left Cluster' messages, counted once (as logged by the senior member). Needs log level 5 (default).",
+      "title": "Info",
+      "description": "",
       "datasource": {
         "type": "loki",
         "uid": "${datasource}"
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 8,
         "y": 1
@@ -220,51 +200,51 @@
             "uid": "${datasource}"
           },
           "refId": "A",
-          "expr": "sum(count_over_time($selector |= \"left Cluster with senior member\" | regexp `member=(?P<logger>\\d+)\\):.* with senior member (?P<senior>\\d+)` | label_format by_senior=`{{ if eq .logger .senior }}yes{{ end }}` | by_senior=\"yes\" [$__range])) or vector(0)",
+          "expr": "sum(count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\"} $level_parser | detected_level=\"info\" [$__auto]))",
           "editorMode": "code",
-          "queryType": "instant"
+          "queryType": "range"
         }
       ],
       "fieldConfig": {
         "defaults": {
           "unit": "short",
+          "noValue": "0",
           "mappings": [],
+          "links": [
+            {
+              "title": "Show info logs",
+              "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_parser:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=info",
+              "targetBlank": false
+            }
+          ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
                 "color": "green",
                 "value": null
-              },
-              {
-                "color": "orange",
-                "value": 1
-              },
-              {
-                "color": "red",
-                "value": 3
               }
             ]
           },
           "color": {
-            "mode": "thresholds"
-          },
-          "decimals": 0
+            "mode": "fixed",
+            "fixedColor": "green"
+          }
         },
         "overrides": []
       },
       "options": {
         "reduceOptions": {
           "calcs": [
-            "lastNotNull"
+            "sum"
           ],
           "fields": "",
           "values": false
         },
         "orientation": "auto",
         "textMode": "value",
-        "colorMode": "background",
-        "graphMode": "none",
+        "colorMode": "value",
+        "graphMode": "area",
         "justifyMode": "center",
         "wideLayout": true,
         "showPercentChange": false
@@ -273,14 +253,14 @@
     },
     {
       "type": "stat",
-      "title": "Orphaned partitions",
-      "description": "Partitions that lost primary and backup at the same time: data loss unless restored from persistence.",
+      "title": "Error ratio",
+      "description": "Errors / all log lines. Orange from 1 %, red from 5 %.",
       "datasource": {
         "type": "loki",
         "uid": "${datasource}"
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 12,
         "y": 1
@@ -292,15 +272,18 @@
             "uid": "${datasource}"
           },
           "refId": "A",
-          "expr": "sum(sum_over_time($selector |= \"orphaned primary partitions\" | regexp `Assigned (?P<n>\\d+) orphaned` | unwrap n | __error__=\"\" [$__range])) or vector(0)",
+          "expr": "sum(count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\"} $level_parser | detected_level=~\"error|critical|fatal\" [$__range])) / sum(count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\"} [$__range]))",
           "editorMode": "code",
           "queryType": "instant"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "percentunit",
+          "decimals": 2,
+          "noValue": "0",
           "mappings": [],
+          "links": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -309,15 +292,18 @@
                 "value": null
               },
               {
+                "color": "orange",
+                "value": 0.01
+              },
+              {
                 "color": "red",
-                "value": 1
+                "value": 0.05
               }
             ]
           },
           "color": {
             "mode": "thresholds"
-          },
-          "decimals": 0
+          }
         },
         "overrides": []
       },
@@ -341,14 +327,14 @@
     },
     {
       "type": "stat",
-      "title": "Guardian timeouts",
-      "description": "Service or worker threads that stopped responding (soft or hard guardian timeouts).",
+      "title": "Pods with errors",
+      "description": "",
       "datasource": {
         "type": "loki",
         "uid": "${datasource}"
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 16,
         "y": 1
@@ -360,7 +346,7 @@
             "uid": "${datasource}"
           },
           "refId": "A",
-          "expr": "sum(count_over_time($selector |~ \"Detected (soft|hard) timeout\" [$__range])) or vector(0)",
+          "expr": "count(sum by (namespace, pod) (count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\"} $level_parser | detected_level=~\"error|critical|fatal\" [$__range])))",
           "editorMode": "code",
           "queryType": "instant"
         }
@@ -368,7 +354,16 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
+          "decimals": 0,
+          "noValue": "0",
           "mappings": [],
+          "links": [
+            {
+              "title": "Show error logs",
+              "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_parser:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=error&var-level=critical&var-level=fatal",
+              "targetBlank": false
+            }
+          ],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -379,17 +374,12 @@
               {
                 "color": "orange",
                 "value": 1
-              },
-              {
-                "color": "red",
-                "value": 5
               }
             ]
           },
           "color": {
             "mode": "thresholds"
-          },
-          "decimals": 0
+          }
         },
         "overrides": []
       },
@@ -403,7 +393,7 @@
         },
         "orientation": "auto",
         "textMode": "value",
-        "colorMode": "background",
+        "colorMode": "value",
         "graphMode": "none",
         "justifyMode": "center",
         "wideLayout": true,
@@ -413,14 +403,14 @@
     },
     {
       "type": "stat",
-      "title": "OutOfMemoryError",
+      "title": "Log volume",
       "description": "",
       "datasource": {
         "type": "loki",
         "uid": "${datasource}"
       },
       "gridPos": {
-        "h": 4,
+        "h": 5,
         "w": 4,
         "x": 20,
         "y": 1
@@ -432,83 +422,18 @@
             "uid": "${datasource}"
           },
           "refId": "A",
-          "expr": "sum(count_over_time($selector |= \"OutOfMemoryError\" [$__range])) or vector(0)",
-          "editorMode": "code",
-          "queryType": "instant"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 1
-              }
-            ]
-          },
-          "color": {
-            "mode": "thresholds"
-          },
-          "decimals": 0
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "orientation": "auto",
-        "textMode": "value",
-        "colorMode": "background",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "wideLayout": true,
-        "showPercentChange": false
-      },
-      "id": 7
-    },
-    {
-      "type": "stat",
-      "title": "Log lines / s",
-      "description": "",
-      "datasource": {
-        "type": "loki",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 4,
-        "x": 0,
-        "y": 5
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "loki",
-            "uid": "${datasource}"
-          },
-          "refId": "A",
-          "expr": "sum(rate($selector |= \"Oracle Coherence\" [$__auto]))",
+          "expr": "sum(rate({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\"} [$__auto]))",
           "editorMode": "code",
           "queryType": "range"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
+          "unit": "suffix: lines/s",
+          "decimals": 1,
+          "noValue": "0",
           "mappings": [],
+          "links": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -528,7 +453,7 @@
       "options": {
         "reduceOptions": {
           "calcs": [
-            "lastNotNull"
+            "mean"
           ],
           "fields": "",
           "values": false
@@ -541,373 +466,35 @@
         "wideLayout": true,
         "showPercentChange": false
       },
-      "id": 8
-    },
-    {
-      "type": "stat",
-      "title": "Member joins",
-      "description": "",
-      "datasource": {
-        "type": "loki",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 4,
-        "x": 4,
-        "y": 5
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "loki",
-            "uid": "${datasource}"
-          },
-          "refId": "A",
-          "expr": "sum(count_over_time($selector |= \"joined Cluster with senior member\" | regexp `member=(?P<logger>\\d+)\\):.* with senior member (?P<senior>\\d+)` | label_format by_senior=`{{ if eq .logger .senior }}yes{{ end }}` | by_senior=\"yes\" [$__range])) or vector(0)",
-          "editorMode": "code",
-          "queryType": "instant"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "blue"
-          },
-          "decimals": 0
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "orientation": "auto",
-        "textMode": "value",
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "wideLayout": true,
-        "showPercentChange": false
-      },
-      "id": 9
-    },
-    {
-      "type": "stat",
-      "title": "Partitions transferred",
-      "description": "Primary/backup partitions moved between members (Transferring ... messages, log level 4+).",
-      "datasource": {
-        "type": "loki",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 4,
-        "x": 8,
-        "y": 5
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "loki",
-            "uid": "${datasource}"
-          },
-          "refId": "A",
-          "expr": "sum(sum_over_time($selector |= \"Transferring\" | regexp `Transferring (?P<n>\\d+) out of \\d+` | unwrap n | __error__=\"\" [$__range])) or vector(0)",
-          "editorMode": "code",
-          "queryType": "instant"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "purple"
-          },
-          "decimals": 0
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "orientation": "auto",
-        "textMode": "value",
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "wideLayout": true,
-        "showPercentChange": false
-      },
-      "id": 10
-    },
-    {
-      "type": "stat",
-      "title": "Restored from backup",
-      "description": "Partitions whose owner died and were restored from their backup copy.",
-      "datasource": {
-        "type": "loki",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 4,
-        "x": 12,
-        "y": 5
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "loki",
-            "uid": "${datasource}"
-          },
-          "refId": "A",
-          "expr": "sum(sum_over_time($selector |= \"Restored from backup\" | regexp `Restored from backup (?P<n>\\d+) partitions` | unwrap n | __error__=\"\" [$__range])) or vector(0)",
-          "editorMode": "code",
-          "queryType": "instant"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "blue"
-          },
-          "decimals": 0
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "orientation": "auto",
-        "textMode": "value",
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "wideLayout": true,
-        "showPercentChange": false
-      },
-      "id": 11
-    },
-    {
-      "type": "stat",
-      "title": "Communication delays",
-      "description": "'Experienced a N ms communication delay (probable remote GC)': usually long GC pauses.",
-      "datasource": {
-        "type": "loki",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 4,
-        "x": 16,
-        "y": 5
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "loki",
-            "uid": "${datasource}"
-          },
-          "refId": "A",
-          "expr": "sum(count_over_time($selector |= \"communication delay\" [$__range])) or vector(0)",
-          "editorMode": "code",
-          "queryType": "instant"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 10
-              },
-              {
-                "color": "red",
-                "value": 100
-              }
-            ]
-          },
-          "color": {
-            "mode": "thresholds"
-          },
-          "decimals": 0
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "orientation": "auto",
-        "textMode": "value",
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "wideLayout": true,
-        "showPercentChange": false
-      },
-      "id": 12
-    },
-    {
-      "type": "stat",
-      "title": "Longest communication delay",
-      "description": "",
-      "datasource": {
-        "type": "loki",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 4,
-        "x": 20,
-        "y": 5
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "loki",
-            "uid": "${datasource}"
-          },
-          "refId": "A",
-          "expr": "max(max_over_time($selector |= \"communication delay\" | regexp `Experienced a (?P<delay>\\d+) ms communication delay.*?with Member\\(Id=(?P<remote>\\d+)` | unwrap delay | __error__=\"\" [$__range])) or vector(0)",
-          "editorMode": "code",
-          "queryType": "instant"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "ms",
-          "mappings": [],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 1000
-              },
-              {
-                "color": "red",
-                "value": 5000
-              }
-            ]
-          },
-          "color": {
-            "mode": "thresholds"
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "orientation": "auto",
-        "textMode": "value",
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "wideLayout": true,
-        "showPercentChange": false
-      },
-      "id": 13
+      "id": 7
     },
     {
       "type": "row",
-      "title": "Log activity",
-      "id": 14,
+      "title": "Levels over time",
+      "id": 8,
       "collapsed": false,
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 9
+        "y": 6
       },
       "panels": []
     },
     {
       "type": "timeseries",
-      "title": "Log volume by level",
-      "description": "Coherence log lines per level. D4-D9 are Coherence debug levels.",
+      "title": "Errors & warnings over time",
       "datasource": {
         "type": "loki",
         "uid": "${datasource}"
       },
       "gridPos": {
-        "h": 8,
+        "h": 9,
         "w": 12,
         "x": 0,
-        "y": 10
+        "y": 7
       },
+      "description": "Stacked per level. Click a bar to see those lines; drag across the chart to zoom the whole dashboard.",
       "targets": [
         {
           "datasource": {
@@ -915,10 +502,10 @@
             "uid": "${datasource}"
           },
           "refId": "A",
-          "expr": "sum by (level) (count_over_time($selector |= \"Oracle Coherence\" | regexp `<(?P<level>[A-Za-z0-9]+)> \\(thread=` [$__auto]))",
+          "expr": "sum by (detected_level) (count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\"} $level_parser | detected_level=~\"fatal|critical|error|warn\" [$__auto]))",
           "editorMode": "code",
           "queryType": "range",
-          "legendFormat": "{{level}}"
+          "legendFormat": "{{detected_level}}"
         }
       ],
       "fieldConfig": {
@@ -928,27 +515,31 @@
           "color": {
             "mode": "palette-classic"
           },
+          "links": [
+            {
+              "title": "Show ${__field.labels.detected_level} logs",
+              "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_parser:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=${__field.labels.detected_level}",
+              "targetBlank": false
+            }
+          ],
           "custom": {
             "drawStyle": "bars",
             "lineWidth": 1,
             "fillOpacity": 85,
             "gradientMode": "none",
             "showPoints": "never",
-            "pointSize": 6,
             "spanNulls": false,
-            "lineInterpolation": "smooth",
             "axisPlacement": "auto",
-            "axisLabel": "",
-            "barAlignment": 0,
             "axisSoftMin": 0,
-            "stacking": {
-              "mode": "normal",
-              "group": "A"
-            },
+            "barAlignment": 0,
             "hideFrom": {
               "legend": false,
               "tooltip": false,
               "viz": false
+            },
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
             },
             "thresholdsStyle": {
               "mode": "off"
@@ -963,14 +554,13 @@
               }
             ]
           },
-          "mappings": [],
-          "decimals": 0
+          "mappings": []
         },
         "overrides": [
           {
             "matcher": {
               "id": "byName",
-              "options": "Error"
+              "options": "error"
             },
             "properties": [
               {
@@ -985,14 +575,14 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Warning"
+              "options": "critical"
             },
             "properties": [
               {
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "orange"
+                  "fixedColor": "dark-red"
                 }
               }
             ]
@@ -1000,37 +590,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Info"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "green"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "D4"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "blue"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "D5"
+              "options": "fatal"
             },
             "properties": [
               {
@@ -1045,14 +605,74 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "D6"
+              "options": "warn"
             },
             "properties": [
               {
                 "id": "color",
                 "value": {
                   "mode": "fixed",
-                  "fixedColor": "#8AB8FF"
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "info"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "debug"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "trace"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "light-blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "unknown"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8e8e8e"
                 }
               }
             ]
@@ -1071,22 +691,22 @@
           "sort": "desc"
         }
       },
-      "id": 15
+      "id": 9
     },
     {
       "type": "timeseries",
-      "title": "Errors & warnings by logging member",
-      "description": "Which member wrote the error/warning lines (the 'member=N' field of each line).",
+      "title": "All levels over time",
       "datasource": {
         "type": "loki",
         "uid": "${datasource}"
       },
       "gridPos": {
-        "h": 8,
-        "w": 12,
+        "h": 9,
+        "w": 7,
         "x": 12,
-        "y": 10
+        "y": 7
       },
+      "description": "Total log volume, stacked by level.",
       "targets": [
         {
           "datasource": {
@@ -1094,10 +714,10 @@
             "uid": "${datasource}"
           },
           "refId": "A",
-          "expr": "sum by (member) (count_over_time($selector |= \"Oracle Coherence\" |~ \"<(Error|Warning)>\" | regexp `, member=(?P<member>[^)]*)\\):` [$__auto]))",
+          "expr": "sum by (detected_level) (count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\"} $level_parser [$__auto]))",
           "editorMode": "code",
           "queryType": "range",
-          "legendFormat": "member {{member}}"
+          "legendFormat": "{{detected_level}}"
         }
       ],
       "fieldConfig": {
@@ -1107,27 +727,31 @@
           "color": {
             "mode": "palette-classic"
           },
+          "links": [
+            {
+              "title": "Show ${__field.labels.detected_level} logs",
+              "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_parser:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=${__field.labels.detected_level}",
+              "targetBlank": false
+            }
+          ],
           "custom": {
             "drawStyle": "bars",
             "lineWidth": 1,
             "fillOpacity": 85,
             "gradientMode": "none",
             "showPoints": "never",
-            "pointSize": 6,
             "spanNulls": false,
-            "lineInterpolation": "smooth",
             "axisPlacement": "auto",
-            "axisLabel": "",
-            "barAlignment": 0,
             "axisSoftMin": 0,
-            "stacking": {
-              "mode": "normal",
-              "group": "A"
-            },
+            "barAlignment": 0,
             "hideFrom": {
               "legend": false,
               "tooltip": false,
               "viz": false
+            },
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
             },
             "thresholdsStyle": {
               "mode": "off"
@@ -1142,10 +766,130 @@
               }
             ]
           },
-          "mappings": [],
-          "decimals": 0
+          "mappings": []
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "error"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "critical"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "dark-red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "fatal"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "warn"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "info"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "debug"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "trace"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "light-blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "unknown"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8e8e8e"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -1159,21 +903,20 @@
           "sort": "desc"
         }
       },
-      "id": 16
+      "id": 10
     },
     {
-      "type": "table",
-      "title": "Top error & warning messages (numbers replaced by #)",
-      "description": "Similar messages grouped together: digits are replaced by # before counting.",
+      "type": "piechart",
+      "title": "Level share",
       "datasource": {
         "type": "loki",
         "uid": "${datasource}"
       },
       "gridPos": {
         "h": 9,
-        "w": 16,
-        "x": 0,
-        "y": 18
+        "w": 5,
+        "x": 19,
+        "y": 7
       },
       "targets": [
         {
@@ -1182,21 +925,415 @@
             "uid": "${datasource}"
           },
           "refId": "A",
-          "expr": "topk(15, sum by (level, msg) (count_over_time($selector |= \"Oracle Coherence\" |~ \"<(Error|Warning)>\" | regexp `<(?P<level>Error|Warning)> \\(thread=.*?, member=[^)]*\\):\\s*(?P<msg>.*)` | label_format msg=`{{ regexReplaceAll \"[0-9]+\" .msg \"#\" | trunc 140 }}` [$__range])))",
+          "expr": "sum by (detected_level) (count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\"} $level_parser [$__range]))",
+          "editorMode": "code",
+          "queryType": "instant",
+          "legendFormat": "{{detected_level}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "links": [
+            {
+              "title": "Show ${__field.labels.detected_level} logs",
+              "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_parser:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=${__field.labels.detected_level}",
+              "targetBlank": false
+            }
+          ],
+          "custom": {
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            }
+          },
+          "mappings": []
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "error"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "critical"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "dark-red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "fatal"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "warn"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "info"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "debug"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "trace"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "light-blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "unknown"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8e8e8e"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "pieType": "donut",
+        "displayLabels": [
+          "percent"
+        ],
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "values": [
+            "percent"
+          ]
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "id": 11
+    },
+    {
+      "type": "row",
+      "title": "Services",
+      "id": 12,
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 16
+      },
+      "panels": []
+    },
+    {
+      "type": "status-history",
+      "title": "Errors over time per service",
+      "description": "One row per service (all replicas added). Yellow 1+, orange 10+, red 100+ errors per cell. Click a cell to see the lines.",
+      "datasource": {
+        "type": "loki",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 17
+      },
+      "maxDataPoints": 60,
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum by (service) (count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\"} $level_parser | detected_level=~\"error|critical|fatal\" | label_format service=`{{ .$service_label }}` [$__auto]))",
+          "editorMode": "code",
+          "queryType": "range",
+          "legendFormat": "{{service}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              },
+              {
+                "color": "orange",
+                "value": 10
+              },
+              {
+                "color": "red",
+                "value": 100
+              }
+            ]
+          },
+          "mappings": [],
+          "links": [
+            {
+              "title": "Show error logs of ${__field.labels.service}",
+              "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_parser:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&var-service=${__field.labels.service}&var-pod=$__all&var-level=error&var-level=critical&var-level=fatal",
+              "targetBlank": false
+            }
+          ],
+          "custom": {
+            "lineWidth": 0,
+            "fillOpacity": 85,
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showValue": "never",
+        "rowHeight": 0.85,
+        "colWidth": 0.92,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "id": 13
+    },
+    {
+      "type": "status-history",
+      "title": "Warnings over time per service",
+      "description": "",
+      "datasource": {
+        "type": "loki",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 17
+      },
+      "maxDataPoints": 60,
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum by (service) (count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\"} $level_parser | detected_level=\"warn\" | label_format service=`{{ .$service_label }}` [$__auto]))",
+          "editorMode": "code",
+          "queryType": "range",
+          "legendFormat": "{{service}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              },
+              {
+                "color": "orange",
+                "value": 20
+              },
+              {
+                "color": "red",
+                "value": 200
+              }
+            ]
+          },
+          "mappings": [],
+          "links": [
+            {
+              "title": "Show warning logs of ${__field.labels.service}",
+              "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_parser:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&var-service=${__field.labels.service}&var-pod=$__all&var-level=warn",
+              "targetBlank": false
+            }
+          ],
+          "custom": {
+            "lineWidth": 0,
+            "fillOpacity": 85,
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showValue": "never",
+        "rowHeight": 0.85,
+        "colWidth": 0.92,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "id": 14
+    },
+    {
+      "type": "table",
+      "title": "Services  (click a service name to see its errors & warnings)",
+      "datasource": {
+        "type": "loki",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 27
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "label_replace(count by (service) (sum by (service, pod) (count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\"} | label_format service=`{{ .$service_label }}` [$__range]))), \"metric\", \"Pods\", \"\", \"\") or label_replace(sum by (service) (count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\"} $level_parser | detected_level=~\"error|critical|fatal\" | label_format service=`{{ .$service_label }}` [$__range])), \"metric\", \"Errors\", \"\", \"\") or label_replace(sum by (service) (count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\"} $level_parser | detected_level=\"warn\" | label_format service=`{{ .$service_label }}` [$__range])), \"metric\", \"Warnings\", \"\", \"\") or label_replace(sum by (service) (count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\"} | label_format service=`{{ .$service_label }}` [$__range])), \"metric\", \"Log lines\", \"\", \"\") or label_replace(sum by (service) (count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\"} $level_parser | detected_level=~\"error|critical|fatal\" | label_format service=`{{ .$service_label }}` [$__range])) / sum by (service) (count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\"} | label_format service=`{{ .$service_label }}` [$__range])), \"metric\", \"Error ratio\", \"\", \"\")",
           "editorMode": "code",
           "queryType": "instant"
         }
       ],
       "transformations": [
         {
-          "id": "labelsToFields",
+          "id": "joinByLabels",
           "options": {
-            "mode": "columns"
+            "value": "metric",
+            "join": [
+              "service"
+            ]
           }
-        },
-        {
-          "id": "merge",
-          "options": {}
         },
         {
           "id": "organize",
@@ -1205,14 +1342,15 @@
               "Time": true
             },
             "indexByName": {
-              "level": 0,
-              "msg": 1,
-              "Value": 2
+              "service": 0,
+              "Pods": 1,
+              "Errors": 2,
+              "Warnings": 3,
+              "Log lines": 4,
+              "Error ratio": 5
             },
             "renameByName": {
-              "level": "Level",
-              "msg": "Message",
-              "Value": "Count"
+              "service": "Service"
             }
           }
         }
@@ -1224,7 +1362,7 @@
             "cellOptions": {
               "type": "auto"
             },
-            "inspect": true,
+            "inspect": false,
             "filterable": true
           },
           "color": {
@@ -1245,56 +1383,102 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Level"
+              "options": "Service"
             },
             "properties": [
               {
-                "id": "custom.width",
-                "value": 96
-              },
-              {
-                "id": "custom.cellOptions",
-                "value": {
-                  "type": "color-background",
-                  "mode": "basic"
-                }
-              },
-              {
-                "id": "mappings",
+                "id": "links",
                 "value": [
                   {
-                    "type": "value",
-                    "options": {
-                      "Error": {
-                        "color": "red",
-                        "index": 0
-                      },
-                      "Warning": {
-                        "color": "orange",
-                        "index": 1
-                      }
-                    }
+                    "title": "Show errors & warnings of ${__value.raw}",
+                    "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_parser:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&var-service=${__value.raw}&var-pod=$__all&var-level=error&var-level=critical&var-level=fatal&var-level=warn",
+                    "targetBlank": false
                   }
                 ]
+              },
+              {
+                "id": "custom.width",
+                "value": 200
               }
             ]
           },
           {
             "matcher": {
-              "id": "byType",
-              "options": "number"
+              "id": "byName",
+              "options": "Pods"
             },
             "properties": [
               {
                 "id": "custom.width",
-                "value": 200
+                "value": 90
               },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Errors"
+            },
+            "properties": [
               {
                 "id": "min",
                 "value": 0
               },
               {
-                "id": "decimals",
+                "id": "color",
+                "value": {
+                  "mode": "continuous-YlRd"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic",
+                  "valueDisplayMode": "text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Warnings"
+            },
+            "properties": [
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic",
+                  "valueDisplayMode": "text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Log lines"
+            },
+            "properties": [
+              {
+                "id": "min",
                 "value": 0
               },
               {
@@ -1310,6 +1494,53 @@
                   "mode": "basic",
                   "valueDisplayMode": "text"
                 }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Error ratio"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 0.01
+                    },
+                    {
+                      "color": "red",
+                      "value": 0.05
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "gradient"
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 140
               }
             ]
           }
@@ -1328,27 +1559,41 @@
         },
         "sortBy": [
           {
-            "displayName": "Count",
+            "displayName": "Errors",
             "desc": true
           }
         ]
       },
-      "id": 17
+      "id": 15
     },
     {
-      "type": "barchart",
-      "title": "Errors & warnings by thread",
-      "description": "Thread name up to the first ':' - service threads are named after their service.",
+      "type": "row",
+      "title": "Pods  (pick a service at the top to compare its replicas)",
+      "id": 16,
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 37
+      },
+      "panels": []
+    },
+    {
+      "type": "status-history",
+      "title": "Errors over time per pod",
+      "description": "One row per pod that logged errors. Replicas of the same service are next to each other.",
       "datasource": {
         "type": "loki",
         "uid": "${datasource}"
       },
       "gridPos": {
-        "h": 9,
-        "w": 8,
-        "x": 16,
-        "y": 18
+        "h": 11,
+        "w": 14,
+        "x": 0,
+        "y": 38
       },
+      "maxDataPoints": 60,
       "targets": [
         {
           "datasource": {
@@ -1356,7 +1601,98 @@
             "uid": "${datasource}"
           },
           "refId": "A",
-          "expr": "topk(10, sum by (thread) (count_over_time($selector |= \"Oracle Coherence\" |~ \"<(Error|Warning)>\" | regexp `\\(thread=(?P<t>.*?), member=` | label_format thread=`{{ regexReplaceAll \"[:@].*\" .t \"\" }}` [$__range])))",
+          "expr": "sum by (pod) (count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\"} $level_parser | detected_level=~\"error|critical|fatal\" [$__auto]))",
+          "editorMode": "code",
+          "queryType": "range",
+          "legendFormat": "{{pod}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              },
+              {
+                "color": "orange",
+                "value": 10
+              },
+              {
+                "color": "red",
+                "value": 100
+              }
+            ]
+          },
+          "mappings": [],
+          "links": [
+            {
+              "title": "Show error logs of ${__field.labels.pod}",
+              "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_parser:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&var-pod=${__field.labels.pod}&var-level=error&var-level=critical&var-level=fatal",
+              "targetBlank": false
+            }
+          ],
+          "custom": {
+            "lineWidth": 0,
+            "fillOpacity": 85,
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "showValue": "never",
+        "rowHeight": 0.85,
+        "colWidth": 0.92,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "id": 17
+    },
+    {
+      "type": "barchart",
+      "title": "Top 10 pods by errors",
+      "datasource": {
+        "type": "loki",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 11,
+        "w": 10,
+        "x": 14,
+        "y": 38
+      },
+      "description": "Click a bar to see that pod's error lines.",
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "topk(10, sum by (pod) (count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\"} $level_parser | detected_level=~\"error|critical|fatal\" [$__range])))",
           "editorMode": "code",
           "queryType": "instant"
         }
@@ -1391,7 +1727,7 @@
               "Time": true
             },
             "renameByName": {
-              "Value": "Errors & warnings"
+              "Value": "Errors"
             }
           }
         }
@@ -1401,7 +1737,7 @@
           "unit": "short",
           "decimals": 0,
           "color": {
-            "mode": "continuous-BlPu"
+            "mode": "continuous-YlRd"
           },
           "thresholds": {
             "mode": "absolute",
@@ -1413,6 +1749,13 @@
             ]
           },
           "mappings": [],
+          "links": [
+            {
+              "title": "Show error logs of ${__data.fields.pod}",
+              "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_parser:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&var-pod=${__data.fields.pod}&var-level=error&var-level=critical&var-level=fatal",
+              "targetBlank": false
+            }
+          ],
           "custom": {
             "lineWidth": 0,
             "fillOpacity": 85,
@@ -1437,7 +1780,7 @@
       },
       "options": {
         "orientation": "horizontal",
-        "xField": "thread",
+        "xField": "pod",
         "showValue": "always",
         "stacking": "none",
         "groupWidth": 0.75,
@@ -1461,742 +1804,31 @@
     },
     {
       "type": "row",
-      "title": "Cluster events",
+      "title": "Logs  (filtered by Namespace, Service, Pod, Levels and Search)",
       "id": 19,
       "collapsed": false,
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 27
-      },
-      "panels": []
-    },
-    {
-      "type": "timeseries",
-      "title": "Membership changes",
-      "description": "",
-      "datasource": {
-        "type": "loki",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 0,
-        "y": 28
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "loki",
-            "uid": "${datasource}"
-          },
-          "refId": "A",
-          "expr": "sum(count_over_time($selector |= \"joined Cluster with senior member\" | regexp `member=(?P<logger>\\d+)\\):.* with senior member (?P<senior>\\d+)` | label_format by_senior=`{{ if eq .logger .senior }}yes{{ end }}` | by_senior=\"yes\" [$__auto]))",
-          "editorMode": "code",
-          "queryType": "range",
-          "legendFormat": "joined"
-        },
-        {
-          "datasource": {
-            "type": "loki",
-            "uid": "${datasource}"
-          },
-          "refId": "B",
-          "expr": "sum(count_over_time($selector |= \"left Cluster with senior member\" | regexp `member=(?P<logger>\\d+)\\):.* with senior member (?P<senior>\\d+)` | label_format by_senior=`{{ if eq .logger .senior }}yes{{ end }}` | by_senior=\"yes\" [$__auto]))",
-          "editorMode": "code",
-          "queryType": "range",
-          "legendFormat": "left"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "min": 0,
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "bars",
-            "lineWidth": 1,
-            "fillOpacity": 85,
-            "gradientMode": "none",
-            "showPoints": "never",
-            "pointSize": 6,
-            "spanNulls": false,
-            "lineInterpolation": "smooth",
-            "axisPlacement": "auto",
-            "axisLabel": "",
-            "barAlignment": 0,
-            "axisSoftMin": 0,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "mappings": [],
-          "decimals": 0
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "joined"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "green"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "left"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "red"
-                }
-              }
-            ]
-          }
-        ]
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": []
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "id": 20
-    },
-    {
-      "type": "timeseries",
-      "title": "Partition activity",
-      "description": "",
-      "datasource": {
-        "type": "loki",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 8,
-        "y": 28
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "loki",
-            "uid": "${datasource}"
-          },
-          "refId": "A",
-          "expr": "sum(sum_over_time($selector |= \"Transferring\" | regexp `Transferring (?P<n>\\d+) out of \\d+` | unwrap n | __error__=\"\" [$__auto]))",
-          "editorMode": "code",
-          "queryType": "range",
-          "legendFormat": "transferred"
-        },
-        {
-          "datasource": {
-            "type": "loki",
-            "uid": "${datasource}"
-          },
-          "refId": "B",
-          "expr": "sum(sum_over_time($selector |= \"Restored from backup\" | regexp `Restored from backup (?P<n>\\d+) partitions` | unwrap n | __error__=\"\" [$__auto]))",
-          "editorMode": "code",
-          "queryType": "range",
-          "legendFormat": "restored from backup"
-        },
-        {
-          "datasource": {
-            "type": "loki",
-            "uid": "${datasource}"
-          },
-          "refId": "C",
-          "expr": "sum(sum_over_time($selector |= \"orphaned primary partitions\" | regexp `Assigned (?P<n>\\d+) orphaned` | unwrap n | __error__=\"\" [$__auto]))",
-          "editorMode": "code",
-          "queryType": "range",
-          "legendFormat": "orphaned"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "min": 0,
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "bars",
-            "lineWidth": 1,
-            "fillOpacity": 85,
-            "gradientMode": "none",
-            "showPoints": "never",
-            "pointSize": 6,
-            "spanNulls": false,
-            "lineInterpolation": "smooth",
-            "axisPlacement": "auto",
-            "axisLabel": "",
-            "barAlignment": 0,
-            "axisSoftMin": 0,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "mappings": [],
-          "decimals": 0
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "transferred"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "purple"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "restored from backup"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "blue"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "orphaned"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "red"
-                }
-              }
-            ]
-          }
-        ]
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": []
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "id": 21
-    },
-    {
-      "type": "timeseries",
-      "title": "Guardian timeouts",
-      "description": "",
-      "datasource": {
-        "type": "loki",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 16,
-        "y": 28
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "loki",
-            "uid": "${datasource}"
-          },
-          "refId": "A",
-          "expr": "sum(count_over_time($selector |= \"Detected soft timeout\" [$__auto]))",
-          "editorMode": "code",
-          "queryType": "range",
-          "legendFormat": "soft"
-        },
-        {
-          "datasource": {
-            "type": "loki",
-            "uid": "${datasource}"
-          },
-          "refId": "B",
-          "expr": "sum(count_over_time($selector |= \"Detected hard timeout\" [$__auto]))",
-          "editorMode": "code",
-          "queryType": "range",
-          "legendFormat": "hard"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "min": 0,
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "bars",
-            "lineWidth": 1,
-            "fillOpacity": 85,
-            "gradientMode": "none",
-            "showPoints": "never",
-            "pointSize": 6,
-            "spanNulls": false,
-            "lineInterpolation": "smooth",
-            "axisPlacement": "auto",
-            "axisLabel": "",
-            "barAlignment": 0,
-            "axisSoftMin": 0,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "mappings": [],
-          "decimals": 0
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "soft"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "orange"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "hard"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "red"
-                }
-              }
-            ]
-          }
-        ]
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": []
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "id": 22
-    },
-    {
-      "type": "timeseries",
-      "title": "Communication delays (probable GC pauses) by member",
-      "description": "Longest delay reported about each member. The member named here is the one that was probably in GC.",
-      "datasource": {
-        "type": "loki",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 16,
-        "x": 0,
-        "y": 36
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "loki",
-            "uid": "${datasource}"
-          },
-          "refId": "A",
-          "expr": "max by (remote) (max_over_time($selector |= \"communication delay\" | regexp `Experienced a (?P<delay>\\d+) ms communication delay.*?with Member\\(Id=(?P<remote>\\d+)` | unwrap delay | __error__=\"\" [$__auto]))",
-          "editorMode": "code",
-          "queryType": "range",
-          "legendFormat": "member {{remote}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "ms",
-          "min": 0,
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "points",
-            "lineWidth": 1,
-            "fillOpacity": 18,
-            "gradientMode": "none",
-            "showPoints": "always",
-            "pointSize": 8,
-            "spanNulls": false,
-            "lineInterpolation": "smooth",
-            "axisPlacement": "auto",
-            "axisLabel": "",
-            "barAlignment": 0,
-            "axisSoftMin": 0,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "mappings": []
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "member 3"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "orange"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "member 5"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "red"
-                }
-              }
-            ]
-          }
-        ]
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": []
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "id": 23
-    },
-    {
-      "type": "barchart",
-      "title": "Delays reported per member",
-      "description": "",
-      "datasource": {
-        "type": "loki",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 16,
-        "y": 36
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "loki",
-            "uid": "${datasource}"
-          },
-          "refId": "A",
-          "expr": "topk(10, sum by (remote) (count_over_time($selector |= \"communication delay\" | regexp `with Member\\(Id=(?P<id>\\d+)` | label_format remote=`member {{.id}}` [$__range])))",
-          "editorMode": "code",
-          "queryType": "instant"
-        }
-      ],
-      "transformations": [
-        {
-          "id": "labelsToFields",
-          "options": {
-            "mode": "columns"
-          }
-        },
-        {
-          "id": "merge",
-          "options": {}
-        },
-        {
-          "id": "sortBy",
-          "options": {
-            "fields": {},
-            "sort": [
-              {
-                "field": "Value",
-                "desc": true
-              }
-            ]
-          }
-        },
-        {
-          "id": "organize",
-          "options": {
-            "excludeByName": {
-              "Time": true
-            },
-            "renameByName": {
-              "Value": "Delays"
-            }
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "decimals": 0,
-          "color": {
-            "mode": "fixed",
-            "fixedColor": "orange"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "mappings": [],
-          "custom": {
-            "lineWidth": 0,
-            "fillOpacity": 85,
-            "gradientMode": "hue",
-            "axisPlacement": "auto",
-            "axisLabel": "",
-            "axisSoftMin": 0,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "orientation": "horizontal",
-        "xField": "remote",
-        "showValue": "always",
-        "stacking": "none",
-        "groupWidth": 0.75,
-        "barWidth": 0.85,
-        "barRadius": 0.1,
-        "fullHighlight": false,
-        "xTickLabelRotation": 0,
-        "xTickLabelSpacing": 0,
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": false,
-          "calcs": []
-        },
-        "tooltip": {
-          "mode": "single",
-          "sort": "none"
-        }
-      },
-      "id": 24
-    },
-    {
-      "type": "logs",
-      "title": "Cluster event log",
-      "description": "Membership, partition, GC-delay and guardian messages. Identical lines logged by several members are collapsed (badge = how many members logged it).",
-      "datasource": {
-        "type": "loki",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 10,
-        "w": 24,
-        "x": 0,
-        "y": 44
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "loki",
-            "uid": "${datasource}"
-          },
-          "refId": "A",
-          "expr": "$selector |= \"Oracle Coherence\" |~ \"joined Cluster with senior member|left Cluster with senior member|Transferring \\\\d+ out of|Restored from backup|orphaned primary partitions|Partition ownership has stabilized|communication delay|Detected (soft|hard) timeout|departure confirmation|disconnected from the rest of the cluster\" | regexp `<(?P<level>[A-Za-z0-9]+)> \\(thread=(?P<thread>.*?), member=(?P<member>[^)]*)\\):\\s*(?P<msg>.*)` | line_format `{{.msg}}`",
-          "editorMode": "code",
-          "queryType": "range"
-        }
-      ],
-      "options": {
-        "showTime": true,
-        "showLabels": false,
-        "showCommonLabels": false,
-        "wrapLogMessage": false,
-        "prettifyLogMessage": false,
-        "enableLogDetails": true,
-        "dedupStrategy": "exact",
-        "sortOrder": "Descending",
-        "enableInfiniteScrolling": true
-      },
-      "id": 25
-    },
-    {
-      "type": "row",
-      "title": "Errors & warnings",
-      "id": 26,
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 54
+        "y": 49
       },
       "panels": []
     },
     {
       "type": "logs",
-      "title": "Errors & warnings",
-      "description": "Error and warning lines, newest first. Use the Search box at the top to filter (regex, case-insensitive).",
+      "title": "Log lines",
       "datasource": {
         "type": "loki",
         "uid": "${datasource}"
       },
       "gridPos": {
-        "h": 11,
+        "h": 14,
         "w": 24,
         "x": 0,
-        "y": 55
+        "y": 50
       },
+      "description": "Newest first. Each line starts with its pod. Click a line for all its labels and fields.",
       "targets": [
         {
           "datasource": {
@@ -2204,7 +1836,7 @@
             "uid": "${datasource}"
           },
           "refId": "A",
-          "expr": "$selector |= \"Oracle Coherence\" |~ \"<(Error|Warning)>\" |~ \"(?i)$search\" | regexp `<(?P<level>[A-Za-z0-9]+)> \\(thread=(?P<thread>.*?), member=(?P<member>[^)]*)\\):\\s*(?P<msg>.*)` | line_format `[member {{.member}}] [{{.thread}}] {{.msg}}`",
+          "expr": "{namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\"} |~ \"(?i)$search\" $level_parser | detected_level=~\"$level\" | line_format `{{ .pod }} | {{ __line__ }}`",
           "editorMode": "code",
           "queryType": "range"
         }
@@ -2220,67 +1852,13 @@
         "sortOrder": "Descending",
         "enableInfiniteScrolling": true
       },
-      "id": 27
-    },
-    {
-      "type": "row",
-      "title": "Log explorer (all levels, filtered by the Levels and Search boxes)",
-      "id": 28,
-      "collapsed": true,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 66
-      },
-      "panels": [
-        {
-          "type": "logs",
-          "title": "Coherence logs",
-          "description": "",
-          "datasource": {
-            "type": "loki",
-            "uid": "${datasource}"
-          },
-          "gridPos": {
-            "h": 16,
-            "w": 24,
-            "x": 0,
-            "y": 67
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "loki",
-                "uid": "${datasource}"
-              },
-              "refId": "A",
-              "expr": "$selector |= \"Oracle Coherence\" |~ \"(?i)$search\" | regexp `<(?P<level>[A-Za-z0-9]+)> \\(thread=(?P<thread>.*?), member=(?P<member>[^)]*)\\):\\s*(?P<msg>.*)` | level=~\"$level\"",
-              "editorMode": "code",
-              "queryType": "range"
-            }
-          ],
-          "options": {
-            "showTime": true,
-            "showLabels": false,
-            "showCommonLabels": false,
-            "wrapLogMessage": false,
-            "prettifyLogMessage": false,
-            "enableLogDetails": true,
-            "dedupStrategy": "none",
-            "sortOrder": "Descending",
-            "enableInfiniteScrolling": true
-          },
-          "id": 29
-        }
-      ]
+      "id": 20
     }
   ],
   "refresh": "1m",
   "schemaVersion": 39,
   "tags": [
-    "coherence",
-    "oracle",
+    "kubernetes",
     "loki",
     "logs"
   ],
@@ -2301,101 +1879,241 @@
         "skipUrlSync": false
       },
       {
-        "name": "selector",
-        "label": "Log selector",
-        "type": "textbox",
-        "query": "{service_name=~\".*coherence.*\"}",
+        "name": "level_parser",
+        "label": "Level detection",
+        "type": "custom",
+        "description": "Loki 3 detects levels at ingestion (detected_level). Use Keyword scan if your Loki does not.",
         "hide": 0,
-        "current": {
-          "selected": true,
-          "text": "{service_name=~\".*coherence.*\"}",
-          "value": "{service_name=~\".*coherence.*\"}"
-        },
+        "skipUrlSync": false,
+        "query": "Loki detected_level : | detected_level=~\".*\",Keyword scan (older Loki) : | label_format detected_level=`{{ $l := ToLower __line__ }}{{ if or (contains \"error\" $l) (contains \"fatal\" $l) (contains \"panic\" $l) (contains \"exception\" $l) }}error{{ else if contains \"warn\" $l }}warn{{ else if contains \"debug\" $l }}debug{{ else if contains \"info\" $l }}info{{ else }}unknown{{ end }}`",
+        "multi": false,
+        "includeAll": false,
         "options": [
           {
             "selected": true,
-            "text": "{service_name=~\".*coherence.*\"}",
-            "value": "{service_name=~\".*coherence.*\"}"
+            "text": "Loki detected_level",
+            "value": "| detected_level=~\".*\""
+          },
+          {
+            "selected": false,
+            "text": "Keyword scan (older Loki)",
+            "value": "| label_format detected_level=`{{ $l := ToLower __line__ }}{{ if or (contains \"error\" $l) (contains \"fatal\" $l) (contains \"panic\" $l) (contains \"exception\" $l) }}error{{ else if contains \"warn\" $l }}warn{{ else if contains \"debug\" $l }}debug{{ else if contains \"info\" $l }}info{{ else }}unknown{{ end }}`"
           }
         ],
-        "description": "Loki stream selector for your Coherence logs, e.g. {namespace=\"coherence\"} or {job=\"coherence\"}",
+        "current": {
+          "selected": true,
+          "text": "Loki detected_level",
+          "value": "| detected_level=~\".*\""
+        }
+      },
+      {
+        "name": "service_label",
+        "label": "Service label",
+        "type": "custom",
+        "description": "Stream label that names a service (all replicas of a workload share it).",
+        "hide": 0,
+        "skipUrlSync": false,
+        "query": "service_name,app,container,job",
+        "multi": false,
+        "includeAll": false,
+        "options": [
+          {
+            "selected": true,
+            "text": "service_name",
+            "value": "service_name"
+          },
+          {
+            "selected": false,
+            "text": "app",
+            "value": "app"
+          },
+          {
+            "selected": false,
+            "text": "container",
+            "value": "container"
+          },
+          {
+            "selected": false,
+            "text": "job",
+            "value": "job"
+          }
+        ],
+        "current": {
+          "selected": true,
+          "text": "service_name",
+          "value": "service_name"
+        }
+      },
+      {
+        "name": "namespace",
+        "label": "Namespace",
+        "type": "query",
+        "datasource": {
+          "type": "loki",
+          "uid": "${datasource}"
+        },
+        "definition": "label_values(namespace)",
+        "query": {
+          "type": 1,
+          "label": "namespace",
+          "stream": "",
+          "refId": "LokiVariableQueryEditor-VariableQuery"
+        },
+        "refresh": 2,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".+",
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "hide": 0,
+        "regex": "",
+        "skipUrlSync": false
+      },
+      {
+        "name": "service",
+        "label": "Service",
+        "type": "query",
+        "datasource": {
+          "type": "loki",
+          "uid": "${datasource}"
+        },
+        "definition": "label_values({namespace=~\"$namespace\"}, $service_label)",
+        "query": {
+          "type": 1,
+          "label": "$service_label",
+          "stream": "{namespace=~\"$namespace\"}",
+          "refId": "LokiVariableQueryEditor-VariableQuery"
+        },
+        "refresh": 2,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "hide": 0,
+        "regex": "",
+        "skipUrlSync": false
+      },
+      {
+        "name": "pod",
+        "label": "Pod",
+        "type": "query",
+        "datasource": {
+          "type": "loki",
+          "uid": "${datasource}"
+        },
+        "definition": "label_values({namespace=~\"$namespace\", $service_label=~\"$service\"}, pod)",
+        "query": {
+          "type": 1,
+          "label": "pod",
+          "stream": "{namespace=~\"$namespace\", $service_label=~\"$service\"}",
+          "refId": "LokiVariableQueryEditor-VariableQuery"
+        },
+        "refresh": 2,
+        "sort": 1,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "selected": true,
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "hide": 0,
+        "regex": "",
         "skipUrlSync": false
       },
       {
         "name": "level",
         "label": "Levels",
         "type": "custom",
-        "query": "Error,Warning,Info,D4,D5,D6,D7,D8,D9",
-        "multi": true,
-        "includeAll": true,
-        "allValue": ".*",
+        "description": "Levels shown in the Log lines panel",
         "hide": 0,
         "skipUrlSync": false,
+        "query": "error,critical,fatal,warn,info,debug,trace,unknown",
+        "multi": true,
+        "includeAll": true,
+        "options": [
+          {
+            "selected": true,
+            "text": "error",
+            "value": "error"
+          },
+          {
+            "selected": true,
+            "text": "critical",
+            "value": "critical"
+          },
+          {
+            "selected": true,
+            "text": "fatal",
+            "value": "fatal"
+          },
+          {
+            "selected": true,
+            "text": "warn",
+            "value": "warn"
+          },
+          {
+            "selected": false,
+            "text": "info",
+            "value": "info"
+          },
+          {
+            "selected": false,
+            "text": "debug",
+            "value": "debug"
+          },
+          {
+            "selected": false,
+            "text": "trace",
+            "value": "trace"
+          },
+          {
+            "selected": false,
+            "text": "unknown",
+            "value": "unknown"
+          }
+        ],
         "current": {
           "selected": true,
           "text": [
-            "Error",
-            "Warning",
-            "Info"
+            "error",
+            "critical",
+            "fatal",
+            "warn"
           ],
           "value": [
-            "Error",
-            "Warning",
-            "Info"
+            "error",
+            "critical",
+            "fatal",
+            "warn"
           ]
         },
-        "options": [
-          {
-            "selected": false,
-            "text": "All",
-            "value": "$__all"
-          },
-          {
-            "selected": true,
-            "text": "Error",
-            "value": "Error"
-          },
-          {
-            "selected": true,
-            "text": "Warning",
-            "value": "Warning"
-          },
-          {
-            "selected": true,
-            "text": "Info",
-            "value": "Info"
-          },
-          {
-            "selected": false,
-            "text": "D4",
-            "value": "D4"
-          },
-          {
-            "selected": false,
-            "text": "D5",
-            "value": "D5"
-          },
-          {
-            "selected": false,
-            "text": "D6",
-            "value": "D6"
-          },
-          {
-            "selected": false,
-            "text": "D7",
-            "value": "D7"
-          },
-          {
-            "selected": false,
-            "text": "D8",
-            "value": "D8"
-          },
-          {
-            "selected": false,
-            "text": "D9",
-            "value": "D9"
-          }
-        ]
+        "allValue": ".*"
       },
       {
         "name": "search",
@@ -2416,7 +2134,7 @@
             "value": ""
           }
         ],
-        "description": "Regular expression (case-insensitive) applied to the log panels"
+        "description": "Regular expression (case-insensitive) for the Log lines panel"
       }
     ]
   },
@@ -2426,8 +2144,8 @@
   },
   "timepicker": {},
   "timezone": "browser",
-  "title": "Oracle Coherence - Logs (Loki)",
-  "uid": "oracle-coherence-logs",
+  "title": "Kubernetes - Logs overview",
+  "uid": "k8s-logs-overview",
   "version": 1,
   "weekStart": ""
 }
