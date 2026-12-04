@@ -15,16 +15,30 @@
       }
     ]
   },
-  "description": "Info / warnings / errors of every Kubernetes service and pod, from Loki. Every chart links to the log lines. Level detection: Loki detected_level or fast keyword line filters.",
+  "description": "Info / warnings / errors of every Kubernetes service and pod, from Loki. Every chart links to the log lines. Level detection: Severity detection (metadata) or Line scanning (each line).",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
   "id": null,
-  "links": [],
+  "links": [
+    {
+      "title": "Reset filters",
+      "type": "link",
+      "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&var-service=$__all&var-pod=$__all&var-level=e&var-level=c&var-level=f&var-level=p&var-level=w&var-search=",
+      "keepTime": true,
+      "includeVars": false,
+      "icon": "dashboard",
+      "tooltip": "All services and pods, errors + warnings, empty search",
+      "targetBlank": false,
+      "asDropdown": false,
+      "tags": []
+    }
+  ],
   "panels": [
     {
       "type": "row",
-      "title": "Overview  (click a tile or any chart to show the matching log lines at the bottom)",
+      "id": 1,
+      "title": "Overview  \u00b7  service: $service  \u00b7  pod: $pod",
       "collapsed": false,
       "gridPos": {
         "h": 1,
@@ -32,35 +46,19 @@
         "x": 0,
         "y": 0
       },
-      "panels": [],
-      "id": 1
+      "panels": []
     },
     {
       "type": "stat",
+      "id": 2,
       "title": "Errors",
-      "description": "error, critical and fatal lines in the time range.",
-      "datasource": {
-        "type": "loki",
-        "uid": "${datasource}"
-      },
+      "description": "error, critical and fatal lines.",
       "gridPos": {
         "h": 5,
         "w": 4,
         "x": 0,
         "y": 1
       },
-      "targets": [
-        {
-          "datasource": {
-            "type": "loki",
-            "uid": "${datasource}"
-          },
-          "refId": "A",
-          "expr": "(sum(count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch=~\"$level_mode\"} | detected_level=~\"error|critical|fatal\" [$__auto]))) or (sum(count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch!~\"$level_mode\"} |~ \"(?i)error|fatal|panic|exception|critical\" [$__auto])))",
-          "editorMode": "code",
-          "queryType": "range"
-        }
-      ],
       "fieldConfig": {
         "defaults": {
           "unit": "short",
@@ -69,7 +67,7 @@
           "links": [
             {
               "title": "Show error logs",
-              "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=error&var-level=critical&var-level=fatal&var-level=panic&var-level=exception",
+              "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=e&var-level=c&var-level=f&var-level=p",
               "targetBlank": false
             }
           ],
@@ -89,12 +87,13 @@
         },
         "overrides": []
       },
+      "transformations": [],
       "options": {
         "reduceOptions": {
           "calcs": [
             "sum"
           ],
-          "fields": "",
+          "fields": "/^error$/",
           "values": false
         },
         "orientation": "auto",
@@ -105,34 +104,33 @@
         "wideLayout": true,
         "showPercentChange": false
       },
-      "id": 2
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Dashboard --"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "datasource",
+            "uid": "-- Dashboard --"
+          },
+          "panelId": 10,
+          "refId": "A",
+          "withTransforms": false
+        }
+      ]
     },
     {
       "type": "stat",
+      "id": 3,
       "title": "Warnings",
       "description": "",
-      "datasource": {
-        "type": "loki",
-        "uid": "${datasource}"
-      },
       "gridPos": {
         "h": 5,
         "w": 4,
         "x": 4,
         "y": 1
       },
-      "targets": [
-        {
-          "datasource": {
-            "type": "loki",
-            "uid": "${datasource}"
-          },
-          "refId": "A",
-          "expr": "(sum(count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch=~\"$level_mode\"} | detected_level=\"warn\" [$__auto]))) or (sum(count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch!~\"$level_mode\"} !~ \"(?i)error|fatal|panic|exception|critical\" |~ \"(?i)warn\" [$__auto])))",
-          "editorMode": "code",
-          "queryType": "range"
-        }
-      ],
       "fieldConfig": {
         "defaults": {
           "unit": "short",
@@ -141,7 +139,7 @@
           "links": [
             {
               "title": "Show warning logs",
-              "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=warn",
+              "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=w",
               "targetBlank": false
             }
           ],
@@ -161,12 +159,13 @@
         },
         "overrides": []
       },
+      "transformations": [],
       "options": {
         "reduceOptions": {
           "calcs": [
             "sum"
           ],
-          "fields": "",
+          "fields": "/^warn$/",
           "values": false
         },
         "orientation": "auto",
@@ -177,34 +176,33 @@
         "wideLayout": true,
         "showPercentChange": false
       },
-      "id": 3
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Dashboard --"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "datasource",
+            "uid": "-- Dashboard --"
+          },
+          "panelId": 10,
+          "refId": "A",
+          "withTransforms": false
+        }
+      ]
     },
     {
       "type": "stat",
+      "id": 4,
       "title": "Info",
       "description": "",
-      "datasource": {
-        "type": "loki",
-        "uid": "${datasource}"
-      },
       "gridPos": {
         "h": 5,
         "w": 4,
         "x": 8,
         "y": 1
       },
-      "targets": [
-        {
-          "datasource": {
-            "type": "loki",
-            "uid": "${datasource}"
-          },
-          "refId": "A",
-          "expr": "(sum(count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch=~\"$level_mode\"} | detected_level=\"info\" [$__auto]))) or (sum(count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch!~\"$level_mode\"} !~ \"(?i)error|fatal|panic|exception|critical|warn\" |~ \"(?i)info\" [$__auto])))",
-          "editorMode": "code",
-          "queryType": "range"
-        }
-      ],
       "fieldConfig": {
         "defaults": {
           "unit": "short",
@@ -213,7 +211,7 @@
           "links": [
             {
               "title": "Show info logs",
-              "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=info",
+              "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=i",
               "targetBlank": false
             }
           ],
@@ -233,12 +231,13 @@
         },
         "overrides": []
       },
+      "transformations": [],
       "options": {
         "reduceOptions": {
           "calcs": [
             "sum"
           ],
-          "fields": "",
+          "fields": "/^info$/",
           "values": false
         },
         "orientation": "auto",
@@ -249,34 +248,33 @@
         "wideLayout": true,
         "showPercentChange": false
       },
-      "id": 4
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Dashboard --"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "datasource",
+            "uid": "-- Dashboard --"
+          },
+          "panelId": 10,
+          "refId": "A",
+          "withTransforms": false
+        }
+      ]
     },
     {
       "type": "stat",
+      "id": 5,
       "title": "Error ratio",
       "description": "Errors / all log lines. Orange from 1 %, red from 5 %.",
-      "datasource": {
-        "type": "loki",
-        "uid": "${datasource}"
-      },
       "gridPos": {
         "h": 5,
         "w": 4,
         "x": 12,
         "y": 1
       },
-      "targets": [
-        {
-          "datasource": {
-            "type": "loki",
-            "uid": "${datasource}"
-          },
-          "refId": "A",
-          "expr": "((sum(count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch=~\"$level_mode\"} | detected_level=~\"error|critical|fatal\" [$__range]))) or (sum(count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch!~\"$level_mode\"} |~ \"(?i)error|fatal|panic|exception|critical\" [$__range])))) / sum(count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\"} [$__range]))",
-          "editorMode": "code",
-          "queryType": "instant"
-        }
-      ],
       "fieldConfig": {
         "defaults": {
           "unit": "percentunit",
@@ -307,6 +305,48 @@
         },
         "overrides": []
       },
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "Time",
+            "mode": "outer"
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "mode": "reduceRow",
+            "reduce": {
+              "reducer": "sum"
+            },
+            "alias": "all",
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "reduce",
+          "options": {
+            "mode": "reduceFields",
+            "reducers": [
+              "sum"
+            ]
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "mode": "binary",
+            "alias": "ratio",
+            "replaceFields": true,
+            "binary": {
+              "left": "error",
+              "operator": "/",
+              "right": "all"
+            }
+          }
+        }
+      ],
       "options": {
         "reduceOptions": {
           "calcs": [
@@ -323,34 +363,33 @@
         "wideLayout": true,
         "showPercentChange": false
       },
-      "id": 5
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Dashboard --"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "datasource",
+            "uid": "-- Dashboard --"
+          },
+          "panelId": 10,
+          "refId": "A",
+          "withTransforms": false
+        }
+      ]
     },
     {
       "type": "stat",
-      "title": "Pods with errors",
-      "description": "",
-      "datasource": {
-        "type": "loki",
-        "uid": "${datasource}"
-      },
+      "id": 6,
+      "title": "No level found",
+      "description": "Lines where no level could be found (no metadata, or no level word in the line).",
       "gridPos": {
         "h": 5,
         "w": 4,
         "x": 16,
         "y": 1
       },
-      "targets": [
-        {
-          "datasource": {
-            "type": "loki",
-            "uid": "${datasource}"
-          },
-          "refId": "A",
-          "expr": "count((sum by (namespace, pod) (count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch=~\"$level_mode\"} | detected_level=~\"error|critical|fatal\" [$__range]))) or (sum by (namespace, pod) (count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch!~\"$level_mode\"} |~ \"(?i)error|fatal|panic|exception|critical\" [$__range]))))",
-          "editorMode": "code",
-          "queryType": "instant"
-        }
-      ],
       "fieldConfig": {
         "defaults": {
           "unit": "short",
@@ -358,8 +397,8 @@
           "mappings": [],
           "links": [
             {
-              "title": "Show error logs",
-              "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=error&var-level=critical&var-level=fatal&var-level=panic&var-level=exception",
+              "title": "Show all logs",
+              "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=$__all",
               "targetBlank": false
             }
           ],
@@ -369,67 +408,63 @@
               {
                 "color": "green",
                 "value": null
-              },
-              {
-                "color": "orange",
-                "value": 1
               }
             ]
           },
           "color": {
-            "mode": "thresholds"
-          },
-          "decimals": 0
+            "mode": "fixed",
+            "fixedColor": "#8e8e8e"
+          }
         },
         "overrides": []
       },
+      "transformations": [],
       "options": {
         "reduceOptions": {
           "calcs": [
-            "lastNotNull"
+            "sum"
           ],
-          "fields": "",
+          "fields": "/^unknown$/",
           "values": false
         },
         "orientation": "auto",
         "textMode": "value",
         "colorMode": "value",
-        "graphMode": "none",
+        "graphMode": "area",
         "justifyMode": "center",
         "wideLayout": true,
         "showPercentChange": false
       },
-      "id": 6
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Dashboard --"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "datasource",
+            "uid": "-- Dashboard --"
+          },
+          "panelId": 10,
+          "refId": "A",
+          "withTransforms": false
+        }
+      ]
     },
     {
       "type": "stat",
-      "title": "Log volume",
-      "description": "",
-      "datasource": {
-        "type": "loki",
-        "uid": "${datasource}"
-      },
+      "id": 7,
+      "title": "Log lines",
+      "description": "All log lines in the time range.",
       "gridPos": {
         "h": 5,
         "w": 4,
         "x": 20,
         "y": 1
       },
-      "targets": [
-        {
-          "datasource": {
-            "type": "loki",
-            "uid": "${datasource}"
-          },
-          "refId": "A",
-          "expr": "sum(rate({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\"} [$__auto]))",
-          "editorMode": "code",
-          "queryType": "range"
-        }
-      ],
       "fieldConfig": {
         "defaults": {
-          "unit": "suffix: lines/s",
+          "unit": "short",
           "noValue": "0",
           "mappings": [],
           "links": [],
@@ -445,15 +480,34 @@
           "color": {
             "mode": "fixed",
             "fixedColor": "blue"
-          },
-          "decimals": 1
+          }
         },
         "overrides": []
       },
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "Time",
+            "mode": "outer"
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "mode": "reduceRow",
+            "reduce": {
+              "reducer": "sum"
+            },
+            "alias": "lines",
+            "replaceFields": true
+          }
+        }
+      ],
       "options": {
         "reduceOptions": {
           "calcs": [
-            "mean"
+            "sum"
           ],
           "fields": "",
           "values": false
@@ -466,11 +520,26 @@
         "wideLayout": true,
         "showPercentChange": false
       },
-      "id": 7
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Dashboard --"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "datasource",
+            "uid": "-- Dashboard --"
+          },
+          "panelId": 10,
+          "refId": "A",
+          "withTransforms": false
+        }
+      ]
     },
     {
       "type": "row",
-      "title": "Levels over time",
+      "id": 8,
+      "title": "Levels over time  \u00b7  click a bar for those lines, drag to zoom",
       "collapsed": false,
       "gridPos": {
         "h": 1,
@@ -478,36 +547,19 @@
         "x": 0,
         "y": 6
       },
-      "panels": [],
-      "id": 8
+      "panels": []
     },
     {
       "type": "timeseries",
+      "id": 9,
       "title": "Errors & warnings over time",
-      "datasource": {
-        "type": "loki",
-        "uid": "${datasource}"
-      },
+      "description": "Errors and warnings only, on their own scale.",
       "gridPos": {
         "h": 9,
         "w": 12,
         "x": 0,
         "y": 7
       },
-      "description": "Stacked per level. Click a bar to see those lines; drag across the chart to zoom the whole dashboard.",
-      "targets": [
-        {
-          "datasource": {
-            "type": "loki",
-            "uid": "${datasource}"
-          },
-          "refId": "A",
-          "expr": "(sum by (detected_level) (count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch=~\"$level_mode\"} | detected_level=~\"error|critical|fatal|warn\" [$__auto]))) or (label_replace(sum(count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch!~\"$level_mode\"} |~ \"(?i)error|fatal|panic|exception|critical\" [$__auto])), \"detected_level\", \"error\", \"\", \"\") or label_replace(sum(count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch!~\"$level_mode\"} !~ \"(?i)error|fatal|panic|exception|critical\" |~ \"(?i)warn\" [$__auto])), \"detected_level\", \"warn\", \"\", \"\"))",
-          "editorMode": "code",
-          "queryType": "range",
-          "legendFormat": "{{detected_level}}"
-        }
-      ],
       "fieldConfig": {
         "defaults": {
           "unit": "short",
@@ -515,13 +567,6 @@
           "color": {
             "mode": "palette-classic"
           },
-          "links": [
-            {
-              "title": "Show ${__field.labels.detected_level} logs",
-              "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=${__field.labels.detected_level}",
-              "targetBlank": false
-            }
-          ],
           "custom": {
             "drawStyle": "bars",
             "lineWidth": 1,
@@ -569,36 +614,21 @@
                   "mode": "fixed",
                   "fixedColor": "red"
                 }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "critical"
-            },
-            "properties": [
+              },
               {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "dark-red"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "fatal"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "purple"
-                }
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Show error logs",
+                    "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=e&var-level=c&var-level=f&var-level=p",
+                    "targetBlank": false
+                  },
+                  {
+                    "title": "Show all levels",
+                    "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=$__all",
+                    "targetBlank": false
+                  }
+                ]
               }
             ]
           },
@@ -614,6 +644,21 @@
                   "mode": "fixed",
                   "fixedColor": "orange"
                 }
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Show warn logs",
+                    "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=w",
+                    "targetBlank": false
+                  },
+                  {
+                    "title": "Show all levels",
+                    "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=$__all",
+                    "targetBlank": false
+                  }
+                ]
               }
             ]
           },
@@ -628,6 +673,29 @@
                 "value": {
                   "mode": "fixed",
                   "fixedColor": "green"
+                }
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Show info logs",
+                    "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=i",
+                    "targetBlank": false
+                  },
+                  {
+                    "title": "Show all levels",
+                    "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=$__all",
+                    "targetBlank": false
+                  }
+                ]
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "legend": true,
+                  "tooltip": true,
+                  "viz": true
                 }
               }
             ]
@@ -644,20 +712,28 @@
                   "mode": "fixed",
                   "fixedColor": "blue"
                 }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "trace"
-            },
-            "properties": [
+              },
               {
-                "id": "color",
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Show debug logs",
+                    "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=d&var-level=t",
+                    "targetBlank": false
+                  },
+                  {
+                    "title": "Show all levels",
+                    "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=$__all",
+                    "targetBlank": false
+                  }
+                ]
+              },
+              {
+                "id": "custom.hideFrom",
                 "value": {
-                  "mode": "fixed",
-                  "fixedColor": "light-blue"
+                  "legend": true,
+                  "tooltip": true,
+                  "viz": true
                 }
               }
             ]
@@ -673,6 +749,29 @@
                 "value": {
                   "mode": "fixed",
                   "fixedColor": "#8e8e8e"
+                }
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Show all logs",
+                    "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=$__all",
+                    "targetBlank": false
+                  },
+                  {
+                    "title": "Show all levels",
+                    "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=$__all",
+                    "targetBlank": false
+                  }
+                ]
+              },
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "legend": true,
+                  "tooltip": true,
+                  "viz": true
                 }
               }
             ]
@@ -691,35 +790,33 @@
           "sort": "desc"
         }
       },
-      "id": 9
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Dashboard --"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "datasource",
+            "uid": "-- Dashboard --"
+          },
+          "panelId": 10,
+          "refId": "A",
+          "withTransforms": false
+        }
+      ]
     },
     {
       "type": "timeseries",
+      "id": 10,
       "title": "All levels over time",
-      "datasource": {
-        "type": "loki",
-        "uid": "${datasource}"
-      },
+      "description": "Stacked log lines per level. This panel runs the query that the tiles above and the two panels next to it reuse.",
       "gridPos": {
         "h": 9,
         "w": 7,
         "x": 12,
         "y": 7
       },
-      "description": "Total log volume, stacked by level.",
-      "targets": [
-        {
-          "datasource": {
-            "type": "loki",
-            "uid": "${datasource}"
-          },
-          "refId": "A",
-          "expr": "(sum by (detected_level) (count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch=~\"$level_mode\"} [$__auto]))) or (label_replace(sum(count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch!~\"$level_mode\"} |~ \"(?i)error|fatal|panic|exception|critical\" [$__auto])), \"detected_level\", \"error\", \"\", \"\") or label_replace(sum(count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch!~\"$level_mode\"} !~ \"(?i)error|fatal|panic|exception|critical\" |~ \"(?i)warn\" [$__auto])), \"detected_level\", \"warn\", \"\", \"\") or label_replace(sum(count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch!~\"$level_mode\"} !~ \"(?i)error|fatal|panic|exception|critical|warn\" |~ \"(?i)info\" [$__auto])), \"detected_level\", \"info\", \"\", \"\") or label_replace(sum(count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch!~\"$level_mode\"} !~ \"(?i)error|fatal|panic|exception|critical|warn|info\" |~ \"(?i)debug|trace\" [$__auto])), \"detected_level\", \"debug\", \"\", \"\") or label_replace(sum(count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch!~\"$level_mode\"} !~ \"(?i)error|fatal|panic|exception|critical|warn|info|debug|trace\" [$__auto])), \"detected_level\", \"unknown\", \"\", \"\"))",
-          "editorMode": "code",
-          "queryType": "range",
-          "legendFormat": "{{detected_level}}"
-        }
-      ],
       "fieldConfig": {
         "defaults": {
           "unit": "short",
@@ -727,13 +824,6 @@
           "color": {
             "mode": "palette-classic"
           },
-          "links": [
-            {
-              "title": "Show ${__field.labels.detected_level} logs",
-              "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=${__field.labels.detected_level}",
-              "targetBlank": false
-            }
-          ],
           "custom": {
             "drawStyle": "bars",
             "lineWidth": 1,
@@ -781,36 +871,21 @@
                   "mode": "fixed",
                   "fixedColor": "red"
                 }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "critical"
-            },
-            "properties": [
+              },
               {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "dark-red"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "fatal"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "purple"
-                }
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Show error logs",
+                    "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=e&var-level=c&var-level=f&var-level=p",
+                    "targetBlank": false
+                  },
+                  {
+                    "title": "Show all levels",
+                    "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=$__all",
+                    "targetBlank": false
+                  }
+                ]
               }
             ]
           },
@@ -826,6 +901,21 @@
                   "mode": "fixed",
                   "fixedColor": "orange"
                 }
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Show warn logs",
+                    "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=w",
+                    "targetBlank": false
+                  },
+                  {
+                    "title": "Show all levels",
+                    "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=$__all",
+                    "targetBlank": false
+                  }
+                ]
               }
             ]
           },
@@ -841,6 +931,21 @@
                   "mode": "fixed",
                   "fixedColor": "green"
                 }
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Show info logs",
+                    "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=i",
+                    "targetBlank": false
+                  },
+                  {
+                    "title": "Show all levels",
+                    "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=$__all",
+                    "targetBlank": false
+                  }
+                ]
               }
             ]
           },
@@ -856,21 +961,21 @@
                   "mode": "fixed",
                   "fixedColor": "blue"
                 }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "trace"
-            },
-            "properties": [
+              },
               {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "light-blue"
-                }
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Show debug logs",
+                    "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=d&var-level=t",
+                    "targetBlank": false
+                  },
+                  {
+                    "title": "Show all levels",
+                    "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=$__all",
+                    "targetBlank": false
+                  }
+                ]
               }
             ]
           },
@@ -886,6 +991,21 @@
                   "mode": "fixed",
                   "fixedColor": "#8e8e8e"
                 }
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Show all logs",
+                    "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=$__all",
+                    "targetBlank": false
+                  },
+                  {
+                    "title": "Show all levels",
+                    "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=$__all",
+                    "targetBlank": false
+                  }
+                ]
               }
             ]
           }
@@ -903,20 +1023,11 @@
           "sort": "desc"
         }
       },
-      "id": 10
-    },
-    {
-      "type": "piechart",
-      "title": "Level share",
+      "interval": "1m",
+      "maxDataPoints": 120,
       "datasource": {
         "type": "loki",
         "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 9,
-        "w": 5,
-        "x": 19,
-        "y": 7
       },
       "targets": [
         {
@@ -925,25 +1036,29 @@
             "uid": "${datasource}"
           },
           "refId": "A",
-          "expr": "(sum by (detected_level) (count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch=~\"$level_mode\"} [$__range]))) or (label_replace(sum(count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch!~\"$level_mode\"} |~ \"(?i)error|fatal|panic|exception|critical\" [$__range])), \"detected_level\", \"error\", \"\", \"\") or label_replace(sum(count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch!~\"$level_mode\"} !~ \"(?i)error|fatal|panic|exception|critical\" |~ \"(?i)warn\" [$__range])), \"detected_level\", \"warn\", \"\", \"\") or label_replace(sum(count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch!~\"$level_mode\"} !~ \"(?i)error|fatal|panic|exception|critical|warn\" |~ \"(?i)info\" [$__range])), \"detected_level\", \"info\", \"\", \"\") or label_replace(sum(count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch!~\"$level_mode\"} !~ \"(?i)error|fatal|panic|exception|critical|warn|info\" |~ \"(?i)debug|trace\" [$__range])), \"detected_level\", \"debug\", \"\", \"\") or label_replace(sum(count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch!~\"$level_mode\"} !~ \"(?i)error|fatal|panic|exception|critical|warn|info|debug|trace\" [$__range])), \"detected_level\", \"unknown\", \"\", \"\"))",
+          "expr": "(sum by (lvl) (label_replace(label_replace(label_replace(label_replace(label_replace(sum by (detected_level) (count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch=~\"$level_mode\"} [$__auto])), \"lvl\", \"unknown\", \"\", \"\"), \"lvl\", \"error\", \"detected_level\", \"error|critical|fatal\"), \"lvl\", \"warn\", \"detected_level\", \"warn\"), \"lvl\", \"info\", \"detected_level\", \"info\"), \"lvl\", \"debug\", \"detected_level\", \"debug|trace\"))) or (sum by (lvl) (label_replace(label_replace(label_replace(label_replace(label_replace(sum by (kw) (count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch!~\"$level_mode\"} | regexp `(?i)\\b(?P<kw>err|crit|fatal|ftl|panic|emerg|warn|wrn|info|inf|notice|debug|dbug|dbg|trace|trc)(?:or|ical|ing|rmation|rmational)?\\b` [$__auto])), \"lvl\", \"unknown\", \"\", \"\"), \"lvl\", \"error\", \"kw\", \"(?i)err|crit|fatal|ftl|panic|emerg\"), \"lvl\", \"warn\", \"kw\", \"(?i)warn|wrn\"), \"lvl\", \"info\", \"kw\", \"(?i)info|inf|notice\"), \"lvl\", \"debug\", \"kw\", \"(?i)debug|dbug|dbg|trace|trc\")))",
           "editorMode": "code",
-          "queryType": "instant",
-          "legendFormat": "{{detected_level}}"
+          "queryType": "range",
+          "legendFormat": "{{lvl}}"
         }
-      ],
+      ]
+    },
+    {
+      "type": "piechart",
+      "id": 11,
+      "title": "Level share",
+      "gridPos": {
+        "h": 9,
+        "w": 5,
+        "x": 19,
+        "y": 7
+      },
       "fieldConfig": {
         "defaults": {
           "unit": "short",
           "color": {
             "mode": "palette-classic"
           },
-          "links": [
-            {
-              "title": "Show ${__field.labels.detected_level} logs",
-              "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=${__field.labels.detected_level}",
-              "targetBlank": false
-            }
-          ],
           "custom": {
             "hideFrom": {
               "legend": false,
@@ -966,36 +1081,21 @@
                   "mode": "fixed",
                   "fixedColor": "red"
                 }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "critical"
-            },
-            "properties": [
+              },
               {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "dark-red"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "fatal"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "purple"
-                }
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Show error logs",
+                    "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=e&var-level=c&var-level=f&var-level=p",
+                    "targetBlank": false
+                  },
+                  {
+                    "title": "Show all levels",
+                    "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=$__all",
+                    "targetBlank": false
+                  }
+                ]
               }
             ]
           },
@@ -1011,6 +1111,21 @@
                   "mode": "fixed",
                   "fixedColor": "orange"
                 }
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Show warn logs",
+                    "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=w",
+                    "targetBlank": false
+                  },
+                  {
+                    "title": "Show all levels",
+                    "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=$__all",
+                    "targetBlank": false
+                  }
+                ]
               }
             ]
           },
@@ -1026,6 +1141,21 @@
                   "mode": "fixed",
                   "fixedColor": "green"
                 }
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Show info logs",
+                    "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=i",
+                    "targetBlank": false
+                  },
+                  {
+                    "title": "Show all levels",
+                    "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=$__all",
+                    "targetBlank": false
+                  }
+                ]
               }
             ]
           },
@@ -1041,21 +1171,21 @@
                   "mode": "fixed",
                   "fixedColor": "blue"
                 }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "trace"
-            },
-            "properties": [
+              },
               {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "light-blue"
-                }
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Show debug logs",
+                    "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=d&var-level=t",
+                    "targetBlank": false
+                  },
+                  {
+                    "title": "Show all levels",
+                    "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=$__all",
+                    "targetBlank": false
+                  }
+                ]
               }
             ]
           },
@@ -1071,6 +1201,21 @@
                   "mode": "fixed",
                   "fixedColor": "#8e8e8e"
                 }
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Show all logs",
+                    "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=$__all",
+                    "targetBlank": false
+                  },
+                  {
+                    "title": "Show all levels",
+                    "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=$__all",
+                    "targetBlank": false
+                  }
+                ]
               }
             ]
           }
@@ -1083,7 +1228,7 @@
         ],
         "reduceOptions": {
           "calcs": [
-            "lastNotNull"
+            "sum"
           ],
           "fields": "",
           "values": false
@@ -1101,11 +1246,26 @@
           "sort": "none"
         }
       },
-      "id": 11
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Dashboard --"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "datasource",
+            "uid": "-- Dashboard --"
+          },
+          "panelId": 10,
+          "refId": "A",
+          "withTransforms": false
+        }
+      ]
     },
     {
       "type": "row",
-      "title": "Services",
+      "id": 12,
+      "title": "Services  \u00b7  click a service: errors / warnings / all logs",
       "collapsed": false,
       "gridPos": {
         "h": 1,
@@ -1113,17 +1273,13 @@
         "x": 0,
         "y": 16
       },
-      "panels": [],
-      "id": 12
+      "panels": []
     },
     {
       "type": "status-history",
+      "id": 13,
       "title": "Errors over time per service",
-      "description": "One row per service (all replicas added). Yellow 1+, orange 10+, red 100+ errors per cell. Click a cell to see the lines.",
-      "datasource": {
-        "type": "loki",
-        "uid": "${datasource}"
-      },
+      "description": "One row per service (all replicas). Yellow 1+, orange 10+, red 100+ errors per minute. Shows every service whatever you clicked.",
       "gridPos": {
         "h": 10,
         "w": 12,
@@ -1131,17 +1287,29 @@
         "y": 17
       },
       "maxDataPoints": 60,
-      "targets": [
+      "interval": "1m",
+      "transformations": [
         {
-          "datasource": {
-            "type": "loki",
-            "uid": "${datasource}"
-          },
-          "refId": "A",
-          "expr": "sum by (service) (label_replace((sum by ($service_label) (count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch=~\"$level_mode\"} | detected_level=~\"error|critical|fatal\" [$__auto]))) or (sum by ($service_label) (count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch!~\"$level_mode\"} |~ \"(?i)error|fatal|panic|exception|critical\" [$__auto]))), \"service\", \"$1\", \"$service_label\", \"(.*)\"))",
-          "editorMode": "code",
-          "queryType": "range",
-          "legendFormat": "{{service}}"
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "pattern": "^Time$|\\| error$"
+            }
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^(.*) \\| error$",
+            "renamePattern": "$1"
+          }
+        }
+      ],
+      "links": [
+        {
+          "title": "Show all services and pods",
+          "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&var-service=$__all&var-pod=$__all&${level:queryparam}",
+          "targetBlank": false
         }
       ],
       "fieldConfig": {
@@ -1175,8 +1343,18 @@
           "mappings": [],
           "links": [
             {
-              "title": "Show error logs of ${__field.labels.service}",
-              "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&var-service=${__field.labels.service}&var-pod=$__all&var-level=error&var-level=critical&var-level=fatal&var-level=panic&var-level=exception",
+              "title": "Errors of ${__field.labels.service}",
+              "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&var-service=${__field.labels.service}&var-pod=$__all&var-level=e&var-level=c&var-level=f&var-level=p",
+              "targetBlank": false
+            },
+            {
+              "title": "Warnings of ${__field.labels.service}",
+              "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&var-service=${__field.labels.service}&var-pod=$__all&var-level=w",
+              "targetBlank": false
+            },
+            {
+              "title": "All logs of ${__field.labels.service}",
+              "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&var-service=${__field.labels.service}&var-pod=$__all&var-level=$__all",
               "targetBlank": false
             }
           ],
@@ -1206,23 +1384,10 @@
           "sort": "none"
         }
       },
-      "id": 13
-    },
-    {
-      "type": "status-history",
-      "title": "Warnings over time per service",
-      "description": "",
       "datasource": {
         "type": "loki",
         "uid": "${datasource}"
       },
-      "gridPos": {
-        "h": 10,
-        "w": 12,
-        "x": 12,
-        "y": 17
-      },
-      "maxDataPoints": 60,
       "targets": [
         {
           "datasource": {
@@ -1230,10 +1395,48 @@
             "uid": "${datasource}"
           },
           "refId": "A",
-          "expr": "sum by (service) (label_replace((sum by ($service_label) (count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch=~\"$level_mode\"} | detected_level=\"warn\" [$__auto]))) or (sum by ($service_label) (count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch!~\"$level_mode\"} !~ \"(?i)error|fatal|panic|exception|critical\" |~ \"(?i)warn\" [$__auto]))), \"service\", \"$1\", \"$service_label\", \"(.*)\"))",
+          "expr": "(sum by (service, lvl) (label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(sum by ($service_label, detected_level) (count_over_time({namespace=~\"$namespace\", grafana_level_switch=~\"$level_mode\"} | detected_level=~\"error|critical|fatal|warn\" [$__auto])), \"lvl\", \"unknown\", \"\", \"\"), \"lvl\", \"error\", \"detected_level\", \"error|critical|fatal\"), \"lvl\", \"warn\", \"detected_level\", \"warn\"), \"lvl\", \"info\", \"detected_level\", \"info\"), \"lvl\", \"debug\", \"detected_level\", \"debug|trace\"), \"service\", \"$1\", \"$service_label\", \"(.*)\"))) or (sum by (service, lvl) (label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(sum by ($service_label, kw) (count_over_time({namespace=~\"$namespace\", grafana_level_switch!~\"$level_mode\"} |~ \"(?i)err|crit|fatal|ftl|panic|emerg|warn|wrn\" | regexp `(?i)\\b(?P<kw>err|crit|fatal|ftl|panic|emerg|warn|wrn|info|inf|notice|debug|dbug|dbg|trace|trc)(?:or|ical|ing|rmation|rmational)?\\b` | kw=~\"(?i)err|crit|fatal|ftl|panic|emerg|warn|wrn\" [$__auto])), \"lvl\", \"unknown\", \"\", \"\"), \"lvl\", \"error\", \"kw\", \"(?i)err|crit|fatal|ftl|panic|emerg\"), \"lvl\", \"warn\", \"kw\", \"(?i)warn|wrn\"), \"lvl\", \"info\", \"kw\", \"(?i)info|inf|notice\"), \"lvl\", \"debug\", \"kw\", \"(?i)debug|dbug|dbg|trace|trc\"), \"service\", \"$1\", \"$service_label\", \"(.*)\")))",
           "editorMode": "code",
           "queryType": "range",
-          "legendFormat": "{{service}}"
+          "legendFormat": "{{service}} | {{lvl}}"
+        }
+      ]
+    },
+    {
+      "type": "status-history",
+      "id": 14,
+      "title": "Warnings over time per service",
+      "description": "",
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 17
+      },
+      "maxDataPoints": 60,
+      "interval": "1m",
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "pattern": "^Time$|\\| warn$"
+            }
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^(.*) \\| warn$",
+            "renamePattern": "$1"
+          }
+        }
+      ],
+      "links": [
+        {
+          "title": "Show all services and pods",
+          "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&var-service=$__all&var-pod=$__all&${level:queryparam}",
+          "targetBlank": false
         }
       ],
       "fieldConfig": {
@@ -1267,8 +1470,18 @@
           "mappings": [],
           "links": [
             {
-              "title": "Show warning logs of ${__field.labels.service}",
-              "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&var-service=${__field.labels.service}&var-pod=$__all&var-level=warn",
+              "title": "Errors of ${__field.labels.service}",
+              "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&var-service=${__field.labels.service}&var-pod=$__all&var-level=e&var-level=c&var-level=f&var-level=p",
+              "targetBlank": false
+            },
+            {
+              "title": "Warnings of ${__field.labels.service}",
+              "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&var-service=${__field.labels.service}&var-pod=$__all&var-level=w",
+              "targetBlank": false
+            },
+            {
+              "title": "All logs of ${__field.labels.service}",
+              "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&var-service=${__field.labels.service}&var-pod=$__all&var-level=$__all",
               "targetBlank": false
             }
           ],
@@ -1298,11 +1511,26 @@
           "sort": "none"
         }
       },
-      "id": 14
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Dashboard --"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "datasource",
+            "uid": "-- Dashboard --"
+          },
+          "panelId": 13,
+          "refId": "A",
+          "withTransforms": false
+        }
+      ]
     },
     {
       "type": "table",
-      "title": "Services  (click a service name to see its errors & warnings)",
+      "id": 15,
+      "title": "Services",
       "datasource": {
         "type": "loki",
         "uid": "${datasource}"
@@ -1313,6 +1541,13 @@
         "x": 0,
         "y": 27
       },
+      "links": [
+        {
+          "title": "Show all services and pods",
+          "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&var-service=$__all&var-pod=$__all&${level:queryparam}",
+          "targetBlank": false
+        }
+      ],
       "targets": [
         {
           "datasource": {
@@ -1320,7 +1555,7 @@
             "uid": "${datasource}"
           },
           "refId": "A",
-          "expr": "label_replace(count by (service) (label_replace(sum by ($service_label, pod) (count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\"} [$__range])), \"service\", \"$1\", \"$service_label\", \"(.*)\")), \"metric\", \"Pods\", \"\", \"\") or label_replace(sum by (service) (label_replace((sum by ($service_label) (count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch=~\"$level_mode\"} | detected_level=~\"error|critical|fatal\" [$__range]))) or (sum by ($service_label) (count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch!~\"$level_mode\"} |~ \"(?i)error|fatal|panic|exception|critical\" [$__range]))), \"service\", \"$1\", \"$service_label\", \"(.*)\")), \"metric\", \"Errors\", \"\", \"\") or label_replace(sum by (service) (label_replace((sum by ($service_label) (count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch=~\"$level_mode\"} | detected_level=\"warn\" [$__range]))) or (sum by ($service_label) (count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch!~\"$level_mode\"} !~ \"(?i)error|fatal|panic|exception|critical\" |~ \"(?i)warn\" [$__range]))), \"service\", \"$1\", \"$service_label\", \"(.*)\")), \"metric\", \"Warnings\", \"\", \"\") or label_replace(sum by (service) (label_replace(sum by ($service_label) (count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\"} [$__range])), \"service\", \"$1\", \"$service_label\", \"(.*)\")), \"metric\", \"Log lines\", \"\", \"\") or label_replace((sum by (service) (label_replace((sum by ($service_label) (count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch=~\"$level_mode\"} | detected_level=~\"error|critical|fatal\" [$__range]))) or (sum by ($service_label) (count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch!~\"$level_mode\"} |~ \"(?i)error|fatal|panic|exception|critical\" [$__range]))), \"service\", \"$1\", \"$service_label\", \"(.*)\"))) / (sum by (service) (label_replace(sum by ($service_label) (count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\"} [$__range])), \"service\", \"$1\", \"$service_label\", \"(.*)\"))), \"metric\", \"Error ratio\", \"\", \"\")",
+          "expr": "label_replace(sum by (service) (label_replace(sum by ($service_label) (count_over_time({namespace=~\"$namespace\"} [$__range])), \"service\", \"$1\", \"$service_label\", \"(.*)\")), \"metric\", \"lines\", \"\", \"\") or sum by (service, metric) (label_replace((sum by (service, lvl) (label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(sum by ($service_label, detected_level) (count_over_time({namespace=~\"$namespace\", grafana_level_switch=~\"$level_mode\"} | detected_level=~\"error|critical|fatal|warn\" [$__range])), \"lvl\", \"unknown\", \"\", \"\"), \"lvl\", \"error\", \"detected_level\", \"error|critical|fatal\"), \"lvl\", \"warn\", \"detected_level\", \"warn\"), \"lvl\", \"info\", \"detected_level\", \"info\"), \"lvl\", \"debug\", \"detected_level\", \"debug|trace\"), \"service\", \"$1\", \"$service_label\", \"(.*)\"))) or (sum by (service, lvl) (label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(sum by ($service_label, kw) (count_over_time({namespace=~\"$namespace\", grafana_level_switch!~\"$level_mode\"} |~ \"(?i)err|crit|fatal|ftl|panic|emerg|warn|wrn\" | regexp `(?i)\\b(?P<kw>err|crit|fatal|ftl|panic|emerg|warn|wrn|info|inf|notice|debug|dbug|dbg|trace|trc)(?:or|ical|ing|rmation|rmational)?\\b` | kw=~\"(?i)err|crit|fatal|ftl|panic|emerg|warn|wrn\" [$__range])), \"lvl\", \"unknown\", \"\", \"\"), \"lvl\", \"error\", \"kw\", \"(?i)err|crit|fatal|ftl|panic|emerg\"), \"lvl\", \"warn\", \"kw\", \"(?i)warn|wrn\"), \"lvl\", \"info\", \"kw\", \"(?i)info|inf|notice\"), \"lvl\", \"debug\", \"kw\", \"(?i)debug|dbug|dbg|trace|trc\"), \"service\", \"$1\", \"$service_label\", \"(.*)\"))), \"metric\", \"$1\", \"lvl\", \"(.*)\"))",
           "editorMode": "code",
           "queryType": "instant"
         }
@@ -1336,6 +1571,19 @@
           }
         },
         {
+          "id": "calculateField",
+          "options": {
+            "mode": "binary",
+            "alias": "Error ratio",
+            "replaceFields": false,
+            "binary": {
+              "left": "error",
+              "operator": "/",
+              "right": "lines"
+            }
+          }
+        },
+        {
           "id": "organize",
           "options": {
             "excludeByName": {
@@ -1343,14 +1591,16 @@
             },
             "indexByName": {
               "service": 0,
-              "Pods": 1,
-              "Errors": 2,
-              "Warnings": 3,
-              "Log lines": 4,
-              "Error ratio": 5
+              "error": 1,
+              "warn": 2,
+              "lines": 3,
+              "Error ratio": 4
             },
             "renameByName": {
-              "service": "Service"
+              "service": "Service",
+              "error": "Errors",
+              "warn": "Warnings",
+              "lines": "Log lines"
             }
           }
         }
@@ -1390,31 +1640,25 @@
                 "id": "links",
                 "value": [
                   {
-                    "title": "Show errors & warnings of ${__value.raw}",
-                    "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&var-service=${__value.raw}&var-pod=$__all&var-level=error&var-level=critical&var-level=fatal&var-level=panic&var-level=exception&var-level=warn",
+                    "title": "Errors of ${__value.raw}",
+                    "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&var-service=${__value.raw}&var-pod=$__all&var-level=e&var-level=c&var-level=f&var-level=p",
+                    "targetBlank": false
+                  },
+                  {
+                    "title": "Warnings of ${__value.raw}",
+                    "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&var-service=${__value.raw}&var-pod=$__all&var-level=w",
+                    "targetBlank": false
+                  },
+                  {
+                    "title": "All logs of ${__value.raw}",
+                    "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&var-service=${__value.raw}&var-pod=$__all&var-level=$__all",
                     "targetBlank": false
                   }
                 ]
               },
               {
                 "id": "custom.width",
-                "value": 200
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Pods"
-            },
-            "properties": [
-              {
-                "id": "custom.width",
-                "value": 90
-              },
-              {
-                "id": "decimals",
-                "value": 0
+                "value": 220
               }
             ]
           },
@@ -1426,6 +1670,10 @@
             "properties": [
               {
                 "id": "min",
+                "value": 0
+              },
+              {
+                "id": "decimals",
                 "value": 0
               },
               {
@@ -1452,6 +1700,10 @@
             "properties": [
               {
                 "id": "min",
+                "value": 0
+              },
+              {
+                "id": "decimals",
                 "value": 0
               },
               {
@@ -1563,12 +1815,12 @@
             "desc": true
           }
         ]
-      },
-      "id": 15
+      }
     },
     {
       "type": "row",
-      "title": "Pods  (pick a service at the top to compare its replicas)",
+      "id": 16,
+      "title": "Pods of $service  \u00b7  click a pod: errors / warnings / all logs",
       "collapsed": false,
       "gridPos": {
         "h": 1,
@@ -1576,17 +1828,13 @@
         "x": 0,
         "y": 37
       },
-      "panels": [],
-      "id": 16
+      "panels": []
     },
     {
       "type": "status-history",
+      "id": 17,
       "title": "Errors over time per pod",
-      "description": "One row per pod that logged errors. Replicas of the same service are next to each other.",
-      "datasource": {
-        "type": "loki",
-        "uid": "${datasource}"
-      },
+      "description": "One row per pod of the selected service(s) that logged errors. Shows every pod whatever you clicked.",
       "gridPos": {
         "h": 11,
         "w": 14,
@@ -1594,17 +1842,13 @@
         "y": 38
       },
       "maxDataPoints": 60,
-      "targets": [
+      "interval": "1m",
+      "transformations": [],
+      "links": [
         {
-          "datasource": {
-            "type": "loki",
-            "uid": "${datasource}"
-          },
-          "refId": "A",
-          "expr": "(sum by (pod) (count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch=~\"$level_mode\"} | detected_level=~\"error|critical|fatal\" [$__auto]))) or (sum by (pod) (count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch!~\"$level_mode\"} |~ \"(?i)error|fatal|panic|exception|critical\" [$__auto])))",
-          "editorMode": "code",
-          "queryType": "range",
-          "legendFormat": "{{pod}}"
+          "title": "Show all pods of the service",
+          "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&var-pod=$__all&${level:queryparam}",
+          "targetBlank": false
         }
       ],
       "fieldConfig": {
@@ -1638,8 +1882,18 @@
           "mappings": [],
           "links": [
             {
-              "title": "Show error logs of ${__field.labels.pod}",
-              "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&var-pod=${__field.labels.pod}&var-level=error&var-level=critical&var-level=fatal&var-level=panic&var-level=exception",
+              "title": "Errors of ${__field.labels.pod}",
+              "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&var-pod=${__field.labels.pod}&var-level=e&var-level=c&var-level=f&var-level=p",
+              "targetBlank": false
+            },
+            {
+              "title": "Warnings of ${__field.labels.pod}",
+              "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&var-pod=${__field.labels.pod}&var-level=w",
+              "targetBlank": false
+            },
+            {
+              "title": "All logs of ${__field.labels.pod}",
+              "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&var-pod=${__field.labels.pod}&var-level=$__all",
               "targetBlank": false
             }
           ],
@@ -1669,22 +1923,10 @@
           "sort": "none"
         }
       },
-      "id": 17
-    },
-    {
-      "type": "barchart",
-      "title": "Top 10 pods by errors",
       "datasource": {
         "type": "loki",
         "uid": "${datasource}"
       },
-      "gridPos": {
-        "h": 11,
-        "w": 10,
-        "x": 14,
-        "y": 38
-      },
-      "description": "Click a bar to see that pod's error lines.",
       "targets": [
         {
           "datasource": {
@@ -1692,21 +1934,40 @@
             "uid": "${datasource}"
           },
           "refId": "A",
-          "expr": "topk(10, (sum by (pod) (count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch=~\"$level_mode\"} | detected_level=~\"error|critical|fatal\" [$__range]))) or (sum by (pod) (count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch!~\"$level_mode\"} |~ \"(?i)error|fatal|panic|exception|critical\" [$__range]))))",
+          "expr": "(sum by (pod) (count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", grafana_level_switch=~\"$level_mode\"} | detected_level=~\"error|critical|fatal\" [$__auto]))) or (sum by (pod) (count_over_time({namespace=~\"$namespace\", $service_label=~\"$service\", grafana_level_switch!~\"$level_mode\"} |~ \"(?i)err|crit|fatal|ftl|panic|emerg\" | regexp `(?i)\\b(?P<kw>err|crit|fatal|ftl|panic|emerg|warn|wrn|info|inf|notice|debug|dbug|dbg|trace|trc)(?:or|ical|ing|rmation|rmational)?\\b` | kw=~\"(?i)err|crit|fatal|ftl|panic|emerg\" [$__auto])))",
           "editorMode": "code",
-          "queryType": "instant"
+          "queryType": "range",
+          "legendFormat": "{{pod}}"
+        }
+      ]
+    },
+    {
+      "type": "barchart",
+      "id": 18,
+      "title": "Top 10 pods by errors",
+      "gridPos": {
+        "h": 11,
+        "w": 10,
+        "x": 14,
+        "y": 38
+      },
+      "links": [
+        {
+          "title": "Show all pods of the service",
+          "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&var-pod=$__all&${level:queryparam}",
+          "targetBlank": false
         }
       ],
+      "description": "Click a bar: errors / warnings / all logs of that pod.",
       "transformations": [
         {
-          "id": "labelsToFields",
+          "id": "reduce",
           "options": {
-            "mode": "columns"
+            "mode": "seriesToRows",
+            "reducers": [
+              "sum"
+            ]
           }
-        },
-        {
-          "id": "merge",
-          "options": {}
         },
         {
           "id": "sortBy",
@@ -1714,20 +1975,23 @@
             "fields": {},
             "sort": [
               {
-                "field": "Value",
+                "field": "Total",
                 "desc": true
               }
             ]
           }
         },
         {
+          "id": "limit",
+          "options": {
+            "limitField": 10
+          }
+        },
+        {
           "id": "organize",
           "options": {
-            "excludeByName": {
-              "Time": true
-            },
             "renameByName": {
-              "Value": "Errors"
+              "Total": "Errors"
             }
           }
         }
@@ -1751,8 +2015,18 @@
           "mappings": [],
           "links": [
             {
-              "title": "Show error logs of ${__data.fields.pod}",
-              "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&var-pod=${__data.fields.pod}&var-level=error&var-level=critical&var-level=fatal&var-level=panic&var-level=exception",
+              "title": "Errors of ${__data.fields.Field}",
+              "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&var-pod=${__data.fields.Field}&var-level=e&var-level=c&var-level=f&var-level=p",
+              "targetBlank": false
+            },
+            {
+              "title": "Warnings of ${__data.fields.Field}",
+              "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&var-pod=${__data.fields.Field}&var-level=w",
+              "targetBlank": false
+            },
+            {
+              "title": "All logs of ${__data.fields.Field}",
+              "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&var-pod=${__data.fields.Field}&var-level=$__all",
               "targetBlank": false
             }
           ],
@@ -1780,7 +2054,7 @@
       },
       "options": {
         "orientation": "horizontal",
-        "xField": "pod",
+        "xField": "Field",
         "showValue": "always",
         "stacking": "none",
         "groupWidth": 0.75,
@@ -1800,11 +2074,26 @@
           "sort": "none"
         }
       },
-      "id": 18
+      "datasource": {
+        "type": "datasource",
+        "uid": "-- Dashboard --"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "datasource",
+            "uid": "-- Dashboard --"
+          },
+          "panelId": 17,
+          "refId": "A",
+          "withTransforms": false
+        }
+      ]
     },
     {
       "type": "row",
-      "title": "Logs  (filtered by Namespace, Service, Pod, Levels and Search)",
+      "id": 19,
+      "title": "Logs",
       "collapsed": false,
       "gridPos": {
         "h": 1,
@@ -1812,12 +2101,12 @@
         "x": 0,
         "y": 49
       },
-      "panels": [],
-      "id": 19
+      "panels": []
     },
     {
       "type": "logs",
-      "title": "Log lines",
+      "id": 20,
+      "title": "Log lines  \u00b7  service: $service  \u00b7  pod: $pod  \u00b7  levels: ${level:text}",
       "datasource": {
         "type": "loki",
         "uid": "${datasource}"
@@ -1828,7 +2117,34 @@
         "x": 0,
         "y": 50
       },
-      "description": "Newest first. Each line starts with its pod. Click a line for all its labels and fields. Query A runs in 'Loki detected_level' mode, query B in 'Keyword scan' mode.",
+      "description": "Newest first. Use the links in this panel's header to change levels or clear filters. Query A runs in Severity detection mode, query B in Line scanning mode.",
+      "links": [
+        {
+          "title": "Errors only",
+          "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=e&var-level=c&var-level=f&var-level=p",
+          "targetBlank": false
+        },
+        {
+          "title": "Errors + warnings",
+          "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=e&var-level=c&var-level=f&var-level=p&var-level=w",
+          "targetBlank": false
+        },
+        {
+          "title": "All levels",
+          "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&${service:queryparam}&${pod:queryparam}&var-level=$__all",
+          "targetBlank": false
+        },
+        {
+          "title": "Clear service & pod",
+          "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&${search:queryparam}&var-service=$__all&var-pod=$__all&${level:queryparam}",
+          "targetBlank": false
+        },
+        {
+          "title": "Reset filters (all services & pods, errors + warnings)",
+          "url": "/d/k8s-logs-overview/kubernetes-logs-overview?${__url_time_range}&${datasource:queryparam}&${level_mode:queryparam}&${service_label:queryparam}&${namespace:queryparam}&var-service=$__all&var-pod=$__all&var-level=e&var-level=c&var-level=f&var-level=p&var-level=w&var-search=",
+          "targetBlank": false
+        }
+      ],
       "targets": [
         {
           "datasource": {
@@ -1836,7 +2152,7 @@
             "uid": "${datasource}"
           },
           "refId": "A",
-          "expr": "{namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch=~\"$level_mode\"} |~ \"(?i)$search\" | detected_level=~\"$level\" | line_format `{{ .pod }} | {{ __line__ }}`",
+          "expr": "{namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch=~\"$level_mode\"} |~ \"(?i)$search\" | detected_level=~\"$level.*\" | line_format `{{ .pod }} | {{ __line__ }}`",
           "editorMode": "code",
           "queryType": "range"
         },
@@ -1846,7 +2162,7 @@
             "uid": "${datasource}"
           },
           "refId": "B",
-          "expr": "{namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch!~\"$level_mode\"} |~ \"(?i)$search\" |~ \"(?i)$level\" | line_format `{{ .pod }} | {{ __line__ }}`",
+          "expr": "{namespace=~\"$namespace\", $service_label=~\"$service\", pod=~\"$pod\", grafana_level_switch!~\"$level_mode\"} |~ \"(?i)$search\" | regexp `(?i)\\b(?P<kw>err|crit|fatal|ftl|panic|emerg|warn|wrn|info|inf|notice|debug|dbug|dbg|trace|trc)(?:or|ical|ing|rmation|rmational)?\\b` | kw=~\"(?i)$level.*\" | line_format `{{ .pod }} | {{ __line__ }}`",
           "editorMode": "code",
           "queryType": "range"
         }
@@ -1861,11 +2177,10 @@
         "dedupStrategy": "none",
         "sortOrder": "Descending",
         "enableInfiniteScrolling": true
-      },
-      "id": 20
+      }
     }
   ],
-  "refresh": "1m",
+  "refresh": "5m",
   "schemaVersion": 39,
   "tags": [
     "kubernetes",
@@ -1892,28 +2207,28 @@
         "name": "level_mode",
         "label": "Level detection",
         "type": "custom",
-        "description": "Loki detected_level: level stored by Loki at ingestion (Loki 3 + structured metadata). Keyword scan: fast line filters, works on any Loki. The unused mode costs nothing.",
+        "description": "Severity detection: level stored by Loki at ingestion (needs Loki 3 + structured metadata), fastest. Line scanning: reads each line, the first level word wins (works on any Loki).",
         "hide": 0,
         "skipUrlSync": false,
-        "query": "Loki detected_level (fastest) : .*,Keyword scan (any Loki) : .+",
+        "query": "Severity detection (metadata) : .*,Line scanning (each line) : .+",
         "multi": false,
         "includeAll": false,
         "options": [
           {
-            "selected": true,
-            "text": "Loki detected_level (fastest)",
+            "selected": false,
+            "text": "Severity detection (metadata)",
             "value": ".*"
           },
           {
-            "selected": false,
-            "text": "Keyword scan (any Loki)",
+            "selected": true,
+            "text": "Line scanning (each line)",
             "value": ".+"
           }
         ],
         "current": {
           "selected": true,
-          "text": "Loki detected_level (fastest)",
-          "value": ".*"
+          "text": "Line scanning (each line)",
+          "value": ".+"
         }
       },
       {
@@ -2060,62 +2375,57 @@
         "name": "level",
         "label": "Levels",
         "type": "custom",
-        "description": "Levels shown in the Log lines panel (panic and exception are extra words for Keyword scan).",
+        "description": "Levels shown in the Log lines panel. In Line scanning, lines without any level word only show with All.",
         "hide": 0,
         "skipUrlSync": false,
-        "query": "error,critical,fatal,panic,exception,warn,info,debug,trace,unknown",
+        "query": "error : e,critical : c,fatal : f,panic : p,warn : w,info : i,debug : d,trace : t,unknown : u",
         "multi": true,
         "includeAll": true,
         "options": [
           {
             "selected": true,
             "text": "error",
-            "value": "error"
+            "value": "e"
           },
           {
             "selected": true,
             "text": "critical",
-            "value": "critical"
+            "value": "c"
           },
           {
             "selected": true,
             "text": "fatal",
-            "value": "fatal"
+            "value": "f"
           },
           {
             "selected": true,
             "text": "panic",
-            "value": "panic"
-          },
-          {
-            "selected": true,
-            "text": "exception",
-            "value": "exception"
+            "value": "p"
           },
           {
             "selected": true,
             "text": "warn",
-            "value": "warn"
+            "value": "w"
           },
           {
             "selected": false,
             "text": "info",
-            "value": "info"
+            "value": "i"
           },
           {
             "selected": false,
             "text": "debug",
-            "value": "debug"
+            "value": "d"
           },
           {
             "selected": false,
             "text": "trace",
-            "value": "trace"
+            "value": "t"
           },
           {
             "selected": false,
             "text": "unknown",
-            "value": "unknown"
+            "value": "u"
           }
         ],
         "current": {
@@ -2125,16 +2435,14 @@
             "critical",
             "fatal",
             "panic",
-            "exception",
             "warn"
           ],
           "value": [
-            "error",
-            "critical",
-            "fatal",
-            "panic",
-            "exception",
-            "warn"
+            "e",
+            "c",
+            "f",
+            "p",
+            "w"
           ]
         },
         "allValue": ".*"
@@ -2170,6 +2478,6 @@
   "timezone": "browser",
   "title": "Kubernetes - Logs overview",
   "uid": "k8s-logs-overview",
-  "version": 2,
+  "version": 3,
   "weekStart": ""
 }
