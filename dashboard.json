@@ -12,6 +12,22 @@
         "iconColor": "rgba(0, 211, 255, 1)",
         "name": "Annotations & Alerts",
         "type": "dashboard"
+      },
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "enable": true,
+        "hide": false,
+        "iconColor": "orange",
+        "name": "Membership changes",
+        "expr": "max(coherence_cluster_size{cluster=\"$cluster\"}) != max(coherence_cluster_size{cluster=\"$cluster\"} offset 1m)",
+        "step": "1m",
+        "titleFormat": "Cluster membership changed",
+        "textFormat": "",
+        "tagKeys": "",
+        "useValueForTime": false
       }
     ]
   },
@@ -24,7 +40,7 @@
   "panels": [
     {
       "type": "row",
-      "title": "Cluster health",
+      "title": "Overview",
       "id": 1,
       "collapsed": false,
       "gridPos": {
@@ -38,14 +54,14 @@
     {
       "type": "stat",
       "title": "Cluster size",
-      "id": 2,
+      "description": "Members currently in the cluster. Orange markers on the graphs = membership changes.",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
       },
       "gridPos": {
         "h": 4,
-        "w": 3,
+        "w": 4,
         "x": 0,
         "y": 1
       },
@@ -65,9 +81,7 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "color": {
-            "mode": "thresholds"
-          },
+          "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -77,7 +91,11 @@
               }
             ]
           },
-          "mappings": []
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "decimals": 0
         },
         "overrides": []
       },
@@ -97,20 +115,20 @@
         "wideLayout": true,
         "showPercentChange": false
       },
-      "description": "Number of members in the cluster, as reported by Coherence."
+      "id": 2
     },
     {
       "type": "stat",
-      "title": "Member departures",
-      "id": 3,
+      "title": "Departures (time range)",
+      "description": "Members that left the cluster during the selected time range.",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
       },
       "gridPos": {
         "h": 4,
-        "w": 3,
-        "x": 3,
+        "w": 4,
+        "x": 4,
         "y": 1
       },
       "targets": [
@@ -129,9 +147,7 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "color": {
-            "mode": "thresholds"
-          },
+          "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -142,10 +158,16 @@
               {
                 "color": "orange",
                 "value": 1
+              },
+              {
+                "color": "red",
+                "value": 3
               }
             ]
           },
-          "mappings": [],
+          "color": {
+            "mode": "thresholds"
+          },
           "decimals": 0
         },
         "overrides": []
@@ -160,26 +182,26 @@
         },
         "orientation": "auto",
         "textMode": "value",
-        "colorMode": "value",
+        "colorMode": "background",
         "graphMode": "none",
         "justifyMode": "center",
         "wideLayout": true,
         "showPercentChange": false
       },
-      "description": "Members that left the cluster during the selected time range."
+      "id": 3
     },
     {
       "type": "stat",
       "title": "Endangered services",
-      "id": 4,
+      "description": "Partitioned services that could lose data if one more member fails (ENDANGERED or ORPHANED).",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
       },
       "gridPos": {
         "h": 4,
-        "w": 3,
-        "x": 6,
+        "w": 4,
+        "x": 8,
         "y": 1
       },
       "targets": [
@@ -198,9 +220,7 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "color": {
-            "mode": "thresholds"
-          },
+          "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -214,7 +234,9 @@
               }
             ]
           },
-          "mappings": [],
+          "color": {
+            "mode": "thresholds"
+          },
           "decimals": 0
         },
         "overrides": []
@@ -229,26 +251,26 @@
         },
         "orientation": "auto",
         "textMode": "value",
-        "colorMode": "value",
+        "colorMode": "background",
         "graphMode": "none",
         "justifyMode": "center",
         "wideLayout": true,
         "showPercentChange": false
       },
-      "description": "Partitioned services whose HA status is ENDANGERED or ORPHANED (losing one member could lose data)."
+      "id": 4
     },
     {
       "type": "stat",
       "title": "Weakest HA status",
-      "id": 5,
+      "description": "Lowest HA status of all partitioned services. Green = MACHINE-SAFE or better.",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
       },
       "gridPos": {
         "h": 4,
-        "w": 3,
-        "x": 9,
+        "w": 4,
+        "x": 12,
         "y": 1
       },
       "targets": [
@@ -267,26 +289,6 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "red",
-                "value": null
-              },
-              {
-                "color": "orange",
-                "value": 2
-              },
-              {
-                "color": "green",
-                "value": 3
-              }
-            ]
-          },
           "mappings": [
             {
               "type": "value",
@@ -317,7 +319,27 @@
                 }
               }
             }
-          ]
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 2
+              },
+              {
+                "color": "green",
+                "value": 3
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
         },
         "overrides": []
       },
@@ -337,20 +359,20 @@
         "wideLayout": true,
         "showPercentChange": false
       },
-      "description": "Lowest HA status across all partitioned services. MACHINE-SAFE or better is green."
+      "id": 5
     },
     {
       "type": "gauge",
       "title": "Heap used after GC",
-      "id": 6,
+      "description": "Live heap (used after the last GC) / max heap, all members.",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
       },
       "gridPos": {
         "h": 4,
-        "w": 3,
-        "x": 12,
+        "w": 4,
+        "x": 16,
         "y": 1
       },
       "targets": [
@@ -411,20 +433,20 @@
         "minVizHeight": 75,
         "sizing": "auto"
       },
-      "description": "Cluster-wide live heap (used after last GC) / max heap."
+      "id": 6
     },
     {
       "type": "stat",
-      "title": "Cache entries",
-      "id": 7,
+      "title": "Task backlog",
+      "description": "Tasks waiting for a service thread, all services and members.",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
       },
       "gridPos": {
         "h": 4,
-        "w": 3,
-        "x": 15,
+        "w": 4,
+        "x": 20,
         "y": 1
       },
       "targets": [
@@ -434,7 +456,7 @@
             "uid": "${datasource}"
           },
           "refId": "A",
-          "expr": "sum(coherence_cache_size{cluster=\"$cluster\", tier=\"back\"})",
+          "expr": "sum(coherence_service_task_backlog{cluster=\"$cluster\"})",
           "editorMode": "code",
           "range": true,
           "instant": false
@@ -443,145 +465,27 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "mappings": []
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "orientation": "auto",
-        "textMode": "value",
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "wideLayout": true,
-        "showPercentChange": false
-      }
-    },
-    {
-      "type": "stat",
-      "title": "Cache data size",
-      "id": 8,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 3,
-        "x": 18,
-        "y": 1
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "refId": "A",
-          "expr": "sum(coherence_cache_units_bytes{cluster=\"$cluster\", tier=\"back\"})",
-          "editorMode": "code",
-          "range": true,
-          "instant": false
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "bytes",
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "mappings": []
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "orientation": "auto",
-        "textMode": "value",
-        "colorMode": "value",
-        "graphMode": "area",
-        "justifyMode": "center",
-        "wideLayout": true,
-        "showPercentChange": false
-      }
-    },
-    {
-      "type": "stat",
-      "title": "Proxy connections",
-      "id": 9,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 3,
-        "x": 21,
-        "y": 1
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "refId": "A",
-          "expr": "sum(coherence_connection_manager_connection_count{cluster=\"$cluster\"}) or vector(0)",
-          "editorMode": "code",
-          "range": true,
-          "instant": false
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
           "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 10
+              },
+              {
+                "color": "red",
+                "value": 100
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
           "decimals": 0
         },
         "overrides": []
@@ -601,25 +505,761 @@
         "justifyMode": "center",
         "wideLayout": true,
         "showPercentChange": false
-      }
+      },
+      "id": 7
+    },
+    {
+      "type": "stat",
+      "title": "Gets / s",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 5
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum(rate(coherence_cache_total_gets{cluster=\"$cluster\", coherence_service=~\"$service\", tier=\"back\"}[$__rate_interval]))",
+          "editorMode": "code",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 8
+    },
+    {
+      "type": "stat",
+      "title": "Puts / s",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 4,
+        "y": 5
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum(rate(coherence_cache_total_puts{cluster=\"$cluster\", coherence_service=~\"$service\", tier=\"back\"}[$__rate_interval]))",
+          "editorMode": "code",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "purple"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 9
+    },
+    {
+      "type": "stat",
+      "title": "Removes / s",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 8,
+        "y": 5
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum(rate(coherence_storage_manager_remove_count{cluster=\"$cluster\", coherence_service=~\"$service\"}[$__rate_interval]))",
+          "editorMode": "code",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "orange"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 10
+    },
+    {
+      "type": "gauge",
+      "title": "Cache hit ratio",
+      "description": "Hits / (hits + misses) on the storage tier.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 12,
+        "y": 5
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum(rate(coherence_cache_hits{cluster=\"$cluster\", coherence_service=~\"$service\", tier=\"back\"}[$__rate_interval])) / (sum(rate(coherence_cache_hits{cluster=\"$cluster\", coherence_service=~\"$service\", tier=\"back\"}[$__rate_interval])) + sum(rate(coherence_cache_misses{cluster=\"$cluster\", coherence_service=~\"$service\", tier=\"back\"}[$__rate_interval])) > 0)",
+          "editorMode": "code",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "decimals": 1,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.5
+              },
+              {
+                "color": "green",
+                "value": 0.8
+              }
+            ]
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "minVizWidth": 75,
+        "minVizHeight": 75,
+        "sizing": "auto"
+      },
+      "id": 11
+    },
+    {
+      "type": "stat",
+      "title": "Cache entries",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 16,
+        "y": 5
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum(coherence_cache_size{cluster=\"$cluster\", coherence_service=~\"$service\", tier=\"back\"})",
+          "editorMode": "code",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 12
+    },
+    {
+      "type": "stat",
+      "title": "Cache data size",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 20,
+        "y": 5
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum(coherence_cache_units_bytes{cluster=\"$cluster\", coherence_service=~\"$service\", tier=\"back\"})",
+          "editorMode": "code",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "orientation": "auto",
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "id": 13
     },
     {
       "type": "row",
-      "title": "Services & partitions",
-      "id": 10,
+      "title": "Caches",
+      "id": 14,
       "collapsed": false,
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 5
+        "y": 9
       },
       "panels": []
     },
     {
       "type": "table",
-      "title": "Partitioned services",
-      "id": 11,
+      "title": "Caches  (click a cache name to drill down)",
+      "description": "One row per cache (all storage members added together). Rates over the last 5 minutes. Removes / s = StorageManager RemoveCount (remove, invoke, clear; not expiry/eviction).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 10
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum by (coherence_service, name) (coherence_cache_size{cluster=\"$cluster\", coherence_service=~\"$service\", tier=\"back\"})",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "B",
+          "expr": "sum by (coherence_service, name) (coherence_cache_units_bytes{cluster=\"$cluster\", coherence_service=~\"$service\", tier=\"back\"})",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "C",
+          "expr": "sum by (coherence_service, name) (rate(coherence_cache_total_gets{cluster=\"$cluster\", coherence_service=~\"$service\", tier=\"back\"}[5m]))",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "D",
+          "expr": "sum by (coherence_service, name) (rate(coherence_cache_total_puts{cluster=\"$cluster\", coherence_service=~\"$service\", tier=\"back\"}[5m]))",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "E",
+          "expr": "sum by (coherence_service, name) (label_replace(rate(coherence_storage_manager_remove_count{cluster=\"$cluster\", coherence_service=~\"$service\"}[5m]), \"name\", \"$1\", \"cache\", \"(.*)\"))",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "F",
+          "expr": "sum by (coherence_service, name) (rate(coherence_cache_hits{cluster=\"$cluster\", coherence_service=~\"$service\", tier=\"back\"}[5m])) / (sum by (coherence_service, name) (rate(coherence_cache_hits{cluster=\"$cluster\", coherence_service=~\"$service\", tier=\"back\"}[5m])) + sum by (coherence_service, name) (rate(coherence_cache_misses{cluster=\"$cluster\", coherence_service=~\"$service\", tier=\"back\"}[5m])) > 0)",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {
+              "coherence_service": 0,
+              "name": 1,
+              "Value #A": 2,
+              "Value #B": 3,
+              "Value #C": 4,
+              "Value #D": 5,
+              "Value #E": 6,
+              "Value #F": 7
+            },
+            "renameByName": {
+              "coherence_service": "Service",
+              "name": "Cache",
+              "Value #A": "Entries",
+              "Value #B": "Data size",
+              "Value #C": "Gets / s",
+              "Value #D": "Puts / s",
+              "Value #E": "Removes / s",
+              "Value #F": "Hit ratio"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false,
+            "filterable": true
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "mappings": []
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cache"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Drill down into ${__value.raw}",
+                    "url": "/d/oracle-coherence-overview/oracle-coherence-cluster-overview?${__url_time_range}&${datasource:queryparam}&${cluster:queryparam}&${service:queryparam}&${member:queryparam}&var-cache=${__value.raw}"
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 190
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Service"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 170
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Entries"
+            },
+            "properties": [
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "continuous-BlPu"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic",
+                  "valueDisplayMode": "text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Data size"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "continuous-BlPu"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic",
+                  "valueDisplayMode": "text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Gets / s"
+            },
+            "properties": [
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "continuous-BlPu"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic",
+                  "valueDisplayMode": "text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Hit ratio"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 1
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 0.5
+                    },
+                    {
+                      "color": "green",
+                      "value": 0.8
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic",
+                  "valueDisplayMode": "text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": "",
+          "countRows": false
+        },
+        "sortBy": [
+          {
+            "displayName": "Data size",
+            "desc": true
+          }
+        ]
+      },
+      "id": 15
+    },
+    {
+      "type": "timeseries",
+      "title": "Cache operations / s",
+      "description": "",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
@@ -628,7 +1268,1573 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 6
+        "y": 19
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum(rate(coherence_cache_total_gets{cluster=\"$cluster\", coherence_service=~\"$service\", tier=\"back\"}[$__rate_interval]))",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "legendFormat": "gets"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "B",
+          "expr": "sum(rate(coherence_cache_total_puts{cluster=\"$cluster\", coherence_service=~\"$service\", tier=\"back\"}[$__rate_interval]))",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "legendFormat": "puts"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "C",
+          "expr": "sum(rate(coherence_storage_manager_remove_count{cluster=\"$cluster\", coherence_service=~\"$service\"}[$__rate_interval]))",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "legendFormat": "removes"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "D",
+          "expr": "sum(rate(coherence_cache_misses{cluster=\"$cluster\", coherence_service=~\"$service\", tier=\"back\"}[$__rate_interval]))",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "legendFormat": "misses"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 18,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "pointSize": 4,
+            "spanNulls": false,
+            "lineInterpolation": "smooth",
+            "axisPlacement": "auto",
+            "axisLabel": "",
+            "barAlignment": 0,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            },
+            "axisSoftMin": 0
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "gets"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "puts"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "removes"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "misses"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 16
+    },
+    {
+      "type": "barchart",
+      "title": "Busiest caches (gets / s)",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 12,
+        "y": 19
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "topk(10, sum by (name) (rate(coherence_cache_total_gets{cluster=\"$cluster\", coherence_service=~\"$service\", tier=\"back\"}[5m])))",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "Value",
+                "desc": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "Value": "Gets / s"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "continuous-BlPu"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "custom": {
+            "lineWidth": 0,
+            "fillOpacity": 85,
+            "gradientMode": "hue",
+            "axisPlacement": "auto",
+            "axisLabel": "",
+            "axisSoftMin": 0,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "showValue": "always",
+        "stacking": "none",
+        "groupWidth": 0.75,
+        "barWidth": 0.85,
+        "barRadius": 0.1,
+        "fullHighlight": false,
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "id": 17
+    },
+    {
+      "type": "barchart",
+      "title": "Largest caches (data size)",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 18,
+        "y": 19
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "topk(10, sum by (name) (coherence_cache_units_bytes{cluster=\"$cluster\", coherence_service=~\"$service\", tier=\"back\"}))",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "Value",
+                "desc": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "Value": "Data size"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "color": {
+            "mode": "continuous-BlPu"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "custom": {
+            "lineWidth": 0,
+            "fillOpacity": 85,
+            "gradientMode": "hue",
+            "axisPlacement": "auto",
+            "axisLabel": "",
+            "axisSoftMin": 0,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "showValue": "always",
+        "stacking": "none",
+        "groupWidth": 0.75,
+        "barWidth": 0.85,
+        "barRadius": 0.1,
+        "fullHighlight": false,
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "id": 18
+    },
+    {
+      "type": "barchart",
+      "title": "Lowest hit ratios",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 0,
+        "y": 27
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "bottomk(10, sum by (name) (rate(coherence_cache_hits{cluster=\"$cluster\", coherence_service=~\"$service\", tier=\"back\"}[5m])) / (sum by (name) (rate(coherence_cache_hits{cluster=\"$cluster\", coherence_service=~\"$service\", tier=\"back\"}[5m])) + sum by (name) (rate(coherence_cache_misses{cluster=\"$cluster\", coherence_service=~\"$service\", tier=\"back\"}[5m])) > 0))",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "Value",
+                "desc": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "Value": "Hit ratio"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.5
+              },
+              {
+                "color": "green",
+                "value": 0.8
+              }
+            ]
+          },
+          "mappings": [],
+          "custom": {
+            "lineWidth": 0,
+            "fillOpacity": 85,
+            "gradientMode": "hue",
+            "axisPlacement": "auto",
+            "axisLabel": "",
+            "axisSoftMin": 0,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "showValue": "always",
+        "stacking": "none",
+        "groupWidth": 0.75,
+        "barWidth": 0.85,
+        "barRadius": 0.1,
+        "fullHighlight": false,
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "id": 19
+    },
+    {
+      "type": "timeseries",
+      "title": "Evictions & events / s",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 6,
+        "y": 27
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum(rate(coherence_storage_manager_eviction_count{cluster=\"$cluster\", coherence_service=~\"$service\"}[$__rate_interval]))",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "legendFormat": "evictions"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "B",
+          "expr": "sum(rate(coherence_storage_manager_events_dispatched{cluster=\"$cluster\", coherence_service=~\"$service\"}[$__rate_interval]))",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "legendFormat": "events dispatched"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 18,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "pointSize": 4,
+            "spanNulls": false,
+            "lineInterpolation": "smooth",
+            "axisPlacement": "auto",
+            "axisLabel": "",
+            "barAlignment": 0,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            },
+            "axisSoftMin": 0
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "evictions"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "events dispatched"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 20
+    },
+    {
+      "type": "timeseries",
+      "title": "Slowest queries (max duration)",
+      "description": "Longest query per cache since the statistics were last reset.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 12,
+        "y": 27
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "topk(10, max by (coherence_service, cache) (coherence_storage_manager_max_query_duration_millis{cluster=\"$cluster\", coherence_service=~\"$service\"}))",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "legendFormat": "{{coherence_service}} / {{cache}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 18,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "pointSize": 4,
+            "spanNulls": false,
+            "lineInterpolation": "smooth",
+            "axisPlacement": "auto",
+            "axisLabel": "",
+            "barAlignment": 0,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            },
+            "axisSoftMin": 0
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 21
+    },
+    {
+      "type": "timeseries",
+      "title": "Non-optimized queries / s",
+      "description": "Queries that could not use an index. Adding indexes on these caches speeds them up.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 6,
+        "x": 18,
+        "y": 27
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "topk(10, sum by (coherence_service, cache) (rate(coherence_storage_manager_non_optimized_query_count{cluster=\"$cluster\", coherence_service=~\"$service\"}[$__rate_interval])))",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "legendFormat": "{{coherence_service}} / {{cache}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 18,
+            "gradientMode": "opacity",
+            "showPoints": "never",
+            "pointSize": 4,
+            "spanNulls": false,
+            "lineInterpolation": "smooth",
+            "axisPlacement": "auto",
+            "axisLabel": "",
+            "barAlignment": 0,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            },
+            "axisSoftMin": 0
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 22
+    },
+    {
+      "type": "row",
+      "title": "Cache drill-down: $cache  (per storage member)",
+      "id": 23,
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 35
+      },
+      "panels": []
+    },
+    {
+      "type": "barchart",
+      "title": "Operations / s per member",
+      "description": "Load of the selected cache on each storage member. One member far above the others = hot keys.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 10,
+        "x": 0,
+        "y": 36
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum by (member) (rate(coherence_cache_total_gets{cluster=\"$cluster\", coherence_service=~\"$service\", tier=\"back\", name=~\"$cache\", member=~\"$member\"}[5m]))",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "B",
+          "expr": "sum by (member) (rate(coherence_cache_total_puts{cluster=\"$cluster\", coherence_service=~\"$service\", tier=\"back\", name=~\"$cache\", member=~\"$member\"}[5m]))",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "C",
+          "expr": "sum by (member) (rate(coherence_storage_manager_remove_count{cluster=\"$cluster\", coherence_service=~\"$service\", cache=~\"$cache\", member=~\"$member\"}[5m]))",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "member",
+                "desc": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "Value #A": "Gets / s",
+              "Value #B": "Puts / s",
+              "Value #C": "Removes / s"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "custom": {
+            "lineWidth": 0,
+            "fillOpacity": 85,
+            "gradientMode": "hue",
+            "axisPlacement": "auto",
+            "axisLabel": "",
+            "axisSoftMin": 0,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Gets / s"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Puts / s"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Removes / s"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "orientation": "vertical",
+        "showValue": "auto",
+        "stacking": "none",
+        "groupWidth": 0.75,
+        "barWidth": 0.85,
+        "barRadius": 0.1,
+        "fullHighlight": false,
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "id": 24
+    },
+    {
+      "type": "timeseries",
+      "title": "Gets / s per member",
+      "description": "Stacked: the top line is the cache total, each band is one member's share.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 9,
+        "x": 10,
+        "y": 36
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum by (member) (rate(coherence_cache_total_gets{cluster=\"$cluster\", coherence_service=~\"$service\", tier=\"back\", name=~\"$cache\", member=~\"$member\"}[$__rate_interval]))",
+          "editorMode": "code",
+          "range": true,
+          "instant": false,
+          "legendFormat": "{{member}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 30,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "pointSize": 4,
+            "spanNulls": false,
+            "lineInterpolation": "smooth",
+            "axisPlacement": "auto",
+            "axisLabel": "",
+            "barAlignment": 0,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            },
+            "axisSoftMin": 0
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true,
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 25
+    },
+    {
+      "type": "piechart",
+      "title": "Data share per member",
+      "description": "How the selected cache's data is spread over the storage members.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 5,
+        "x": 19,
+        "y": 36
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum by (member) (coherence_cache_units_bytes{cluster=\"$cluster\", coherence_service=~\"$service\", tier=\"back\", name=~\"$cache\", member=~\"$member\"})",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "legendFormat": "{{member}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            }
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "pieType": "donut",
+        "displayLabels": [
+          "percent"
+        ],
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "values": [
+            "percent"
+          ]
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "id": 26
+    },
+    {
+      "type": "table",
+      "title": "Per-member detail: $cache",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 45
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum by (member, machine) (coherence_cache_size{cluster=\"$cluster\", coherence_service=~\"$service\", tier=\"back\", name=~\"$cache\", member=~\"$member\"})",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "B",
+          "expr": "sum by (member, machine) (coherence_cache_units_bytes{cluster=\"$cluster\", coherence_service=~\"$service\", tier=\"back\", name=~\"$cache\", member=~\"$member\"})",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "C",
+          "expr": "sum by (member, machine) (rate(coherence_cache_total_gets{cluster=\"$cluster\", coherence_service=~\"$service\", tier=\"back\", name=~\"$cache\", member=~\"$member\"}[5m]))",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "D",
+          "expr": "sum by (member, machine) (rate(coherence_cache_total_puts{cluster=\"$cluster\", coherence_service=~\"$service\", tier=\"back\", name=~\"$cache\", member=~\"$member\"}[5m]))",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "E",
+          "expr": "sum by (member, machine) (rate(coherence_storage_manager_remove_count{cluster=\"$cluster\", coherence_service=~\"$service\", cache=~\"$cache\", member=~\"$member\"}[5m]))",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "F",
+          "expr": "sum by (member, machine) (rate(coherence_cache_hits{cluster=\"$cluster\", coherence_service=~\"$service\", tier=\"back\", name=~\"$cache\", member=~\"$member\"}[5m])) / (sum by (member, machine) (rate(coherence_cache_hits{cluster=\"$cluster\", coherence_service=~\"$service\", tier=\"back\", name=~\"$cache\", member=~\"$member\"}[5m])) + sum by (member, machine) (rate(coherence_cache_misses{cluster=\"$cluster\", coherence_service=~\"$service\", tier=\"back\", name=~\"$cache\", member=~\"$member\"}[5m])) > 0)",
+          "editorMode": "code",
+          "range": false,
+          "instant": true,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {
+              "member": 0,
+              "machine": 1,
+              "Value #A": 2,
+              "Value #B": 3,
+              "Value #C": 4,
+              "Value #D": 5,
+              "Value #E": 6,
+              "Value #F": 7
+            },
+            "renameByName": {
+              "member": "Member",
+              "machine": "Machine",
+              "Value #A": "Entries",
+              "Value #B": "Data size",
+              "Value #C": "Gets / s",
+              "Value #D": "Puts / s",
+              "Value #E": "Removes / s",
+              "Value #F": "Hit ratio"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false,
+            "filterable": true
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "mappings": []
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Member"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 170
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Machine"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 150
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Entries"
+            },
+            "properties": [
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "continuous-BlPu"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic",
+                  "valueDisplayMode": "text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Data size"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "continuous-BlPu"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic",
+                  "valueDisplayMode": "text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Gets / s"
+            },
+            "properties": [
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "continuous-BlPu"
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic",
+                  "valueDisplayMode": "text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Hit ratio"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 1
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 0.5
+                    },
+                    {
+                      "color": "green",
+                      "value": 0.8
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic",
+                  "valueDisplayMode": "text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false,
+          "reducer": [
+            "sum"
+          ],
+          "fields": "",
+          "countRows": false
+        },
+        "sortBy": [
+          {
+            "displayName": "Member",
+            "desc": false
+          }
+        ]
+      },
+      "id": 27
+    },
+    {
+      "type": "row",
+      "title": "Services & partitions",
+      "id": 28,
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 53
+      },
+      "panels": []
+    },
+    {
+      "type": "table",
+      "title": "Partitioned services  (click a service to filter)",
+      "description": "Pending > 0 = partitions still moving between members (rebalancing).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 54
       },
       "targets": [
         {
@@ -727,11 +2933,11 @@
             "renameByName": {
               "coherence_service": "Service",
               "Value #A": "HA status",
-              "Value #B": "Storage members",
+              "Value #B": "Members",
               "Value #C": "Machines",
               "Value #D": "Avg partition",
               "Value #E": "Max partition",
-              "Value #F": "Pending transfers"
+              "Value #F": "Pending"
             }
           }
         }
@@ -761,6 +2967,27 @@
           "mappings": []
         },
         "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Service"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Filter on ${__value.raw}",
+                    "url": "/d/oracle-coherence-overview/oracle-coherence-cluster-overview?${__url_time_range}&${datasource:queryparam}&${cluster:queryparam}&${member:queryparam}&var-service=${__value.raw}"
+                  }
+                ]
+              },
+              {
+                "id": "custom.width",
+                "value": 160
+              }
+            ]
+          },
           {
             "matcher": {
               "id": "byName",
@@ -825,8 +3052,12 @@
                 "id": "custom.cellOptions",
                 "value": {
                   "type": "color-background",
-                  "mode": "basic"
+                  "mode": "gradient"
                 }
+              },
+              {
+                "id": "custom.width",
+                "value": 140
               }
             ]
           },
@@ -865,7 +3096,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Pending transfers"
+              "options": "Pending"
             },
             "properties": [
               {
@@ -912,12 +3143,12 @@
           }
         ]
       },
-      "description": "One row per partitioned service, from the PartitionAssignment MBean."
+      "id": 29
     },
     {
       "type": "timeseries",
       "title": "Partitions at risk",
-      "id": 12,
+      "description": "Endangered: no backup. Vulnerable: backup on the same machine. Unbalanced: distribution in progress.",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
@@ -926,7 +3157,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 6
+        "y": 54
       },
       "targets": [
         {
@@ -974,13 +3205,13 @@
           },
           "custom": {
             "drawStyle": "line",
-            "lineWidth": 1,
-            "fillOpacity": 10,
+            "lineWidth": 2,
+            "fillOpacity": 18,
             "gradientMode": "opacity",
             "showPoints": "never",
             "pointSize": 4,
             "spanNulls": false,
-            "lineInterpolation": "linear",
+            "lineInterpolation": "smooth",
             "axisPlacement": "auto",
             "axisLabel": "",
             "barAlignment": 0,
@@ -995,7 +3226,8 @@
             },
             "thresholdsStyle": {
               "mode": "off"
-            }
+            },
+            "axisSoftMin": 0
           },
           "thresholds": {
             "mode": "absolute",
@@ -1070,12 +3302,12 @@
           "sort": "desc"
         }
       },
-      "description": "Endangered: no backup. Vulnerable: backup on the same machine. Unbalanced: distribution still in progress."
+      "id": 30
     },
     {
       "type": "timeseries",
       "title": "Tasks / s by service",
-      "id": 13,
+      "description": "",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
@@ -1084,7 +3316,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 14
+        "y": 62
       },
       "targets": [
         {
@@ -1108,13 +3340,13 @@
           },
           "custom": {
             "drawStyle": "line",
-            "lineWidth": 1,
-            "fillOpacity": 10,
+            "lineWidth": 2,
+            "fillOpacity": 18,
             "gradientMode": "opacity",
             "showPoints": "never",
             "pointSize": 4,
             "spanNulls": false,
-            "lineInterpolation": "linear",
+            "lineInterpolation": "smooth",
             "axisPlacement": "auto",
             "axisLabel": "",
             "barAlignment": 0,
@@ -1129,7 +3361,8 @@
             },
             "thresholdsStyle": {
               "mode": "off"
-            }
+            },
+            "axisSoftMin": 0
           },
           "thresholds": {
             "mode": "absolute",
@@ -1156,12 +3389,13 @@
           "mode": "multi",
           "sort": "desc"
         }
-      }
+      },
+      "id": 31
     },
     {
       "type": "timeseries",
       "title": "Task backlog by service",
-      "id": 14,
+      "description": "",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
@@ -1170,7 +3404,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 14
+        "y": 62
       },
       "targets": [
         {
@@ -1194,13 +3428,13 @@
           },
           "custom": {
             "drawStyle": "line",
-            "lineWidth": 1,
-            "fillOpacity": 10,
+            "lineWidth": 2,
+            "fillOpacity": 18,
             "gradientMode": "opacity",
             "showPoints": "never",
             "pointSize": 4,
             "spanNulls": false,
-            "lineInterpolation": "linear",
+            "lineInterpolation": "smooth",
             "axisPlacement": "auto",
             "axisLabel": "",
             "barAlignment": 0,
@@ -1215,7 +3449,8 @@
             },
             "thresholdsStyle": {
               "mode": "off"
-            }
+            },
+            "axisSoftMin": 0
           },
           "thresholds": {
             "mode": "absolute",
@@ -1243,12 +3478,13 @@
           "mode": "multi",
           "sort": "desc"
         }
-      }
+      },
+      "id": 32
     },
     {
       "type": "timeseries",
       "title": "Thread pool utilisation",
-      "id": 15,
+      "description": "",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
@@ -1257,7 +3493,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 14
+        "y": 62
       },
       "targets": [
         {
@@ -1281,13 +3517,13 @@
           },
           "custom": {
             "drawStyle": "line",
-            "lineWidth": 1,
-            "fillOpacity": 10,
+            "lineWidth": 2,
+            "fillOpacity": 18,
             "gradientMode": "opacity",
             "showPoints": "never",
             "pointSize": 4,
             "spanNulls": false,
-            "lineInterpolation": "linear",
+            "lineInterpolation": "smooth",
             "axisPlacement": "auto",
             "axisLabel": "",
             "barAlignment": 0,
@@ -1302,7 +3538,8 @@
             },
             "thresholdsStyle": {
               "mode": "dashed"
-            }
+            },
+            "axisSoftMin": 0
           },
           "thresholds": {
             "mode": "absolute",
@@ -1334,12 +3571,13 @@
           "mode": "multi",
           "sort": "desc"
         }
-      }
+      },
+      "id": 33
     },
     {
       "type": "timeseries",
       "title": "Avg request / task duration (worst member)",
-      "id": 16,
+      "description": "",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
@@ -1348,7 +3586,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 22
+        "y": 70
       },
       "targets": [
         {
@@ -1384,13 +3622,13 @@
           },
           "custom": {
             "drawStyle": "line",
-            "lineWidth": 1,
-            "fillOpacity": 10,
+            "lineWidth": 2,
+            "fillOpacity": 18,
             "gradientMode": "opacity",
             "showPoints": "never",
             "pointSize": 4,
             "spanNulls": false,
-            "lineInterpolation": "linear",
+            "lineInterpolation": "smooth",
             "axisPlacement": "auto",
             "axisLabel": "",
             "barAlignment": 0,
@@ -1405,7 +3643,8 @@
             },
             "thresholdsStyle": {
               "mode": "off"
-            }
+            },
+            "axisSoftMin": 0
           },
           "thresholds": {
             "mode": "absolute",
@@ -1423,21 +3662,27 @@
       },
       "options": {
         "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
+          "displayMode": "table",
+          "placement": "right",
           "showLegend": true,
-          "calcs": []
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Last *",
+          "sortDesc": true
         },
         "tooltip": {
           "mode": "multi",
           "sort": "desc"
         }
-      }
+      },
+      "id": 34
     },
     {
       "type": "timeseries",
       "title": "Timeouts & hung tasks",
-      "id": 17,
+      "description": "",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
@@ -1446,7 +3691,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 22
+        "y": 70
       },
       "targets": [
         {
@@ -1494,13 +3739,13 @@
           },
           "custom": {
             "drawStyle": "bars",
-            "lineWidth": 1,
-            "fillOpacity": 80,
+            "lineWidth": 2,
+            "fillOpacity": 70,
             "gradientMode": "none",
             "showPoints": "never",
             "pointSize": 4,
             "spanNulls": false,
-            "lineInterpolation": "linear",
+            "lineInterpolation": "smooth",
             "axisPlacement": "auto",
             "axisLabel": "",
             "barAlignment": 0,
@@ -1515,7 +3760,8 @@
             },
             "thresholdsStyle": {
               "mode": "off"
-            }
+            },
+            "axisSoftMin": 0
           },
           "thresholds": {
             "mode": "absolute",
@@ -1589,997 +3835,35 @@
           "mode": "multi",
           "sort": "desc"
         }
-      }
-    },
-    {
-      "type": "row",
-      "title": "Caches",
-      "id": 18,
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 30
       },
-      "panels": []
-    },
-    {
-      "type": "table",
-      "title": "Caches",
-      "id": 19,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 9,
-        "w": 24,
-        "x": 0,
-        "y": 31
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "refId": "A",
-          "expr": "sum by (coherence_service, name) (coherence_cache_size{cluster=\"$cluster\", tier=\"back\", coherence_service=~\"$service\", name=~\"$cache\"})",
-          "editorMode": "code",
-          "range": false,
-          "instant": true,
-          "format": "table"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "refId": "B",
-          "expr": "sum by (coherence_service, name) (coherence_cache_units_bytes{cluster=\"$cluster\", tier=\"back\", coherence_service=~\"$service\", name=~\"$cache\"})",
-          "editorMode": "code",
-          "range": false,
-          "instant": true,
-          "format": "table"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "refId": "C",
-          "expr": "sum by (coherence_service, name) (rate(coherence_cache_total_gets{cluster=\"$cluster\", tier=\"back\", coherence_service=~\"$service\", name=~\"$cache\"}[5m]))",
-          "editorMode": "code",
-          "range": false,
-          "instant": true,
-          "format": "table"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "refId": "D",
-          "expr": "sum by (coherence_service, name) (rate(coherence_cache_total_puts{cluster=\"$cluster\", tier=\"back\", coherence_service=~\"$service\", name=~\"$cache\"}[5m]))",
-          "editorMode": "code",
-          "range": false,
-          "instant": true,
-          "format": "table"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "refId": "E",
-          "expr": "sum by (coherence_service, name) (label_replace(rate(coherence_storage_manager_remove_count{cluster=\"$cluster\", coherence_service=~\"$service\", cache=~\"$cache\"}[5m]), \"name\", \"$1\", \"cache\", \"(.*)\"))",
-          "editorMode": "code",
-          "range": false,
-          "instant": true,
-          "format": "table"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "refId": "F",
-          "expr": "sum by (coherence_service, name) (rate(coherence_cache_hits{cluster=\"$cluster\", tier=\"back\", coherence_service=~\"$service\", name=~\"$cache\"}[5m])) / (sum by (coherence_service, name) (rate(coherence_cache_hits{cluster=\"$cluster\", tier=\"back\", coherence_service=~\"$service\", name=~\"$cache\"}[5m])) + sum by (coherence_service, name) (rate(coherence_cache_misses{cluster=\"$cluster\", tier=\"back\", coherence_service=~\"$service\", name=~\"$cache\"}[5m])) > 0)",
-          "editorMode": "code",
-          "range": false,
-          "instant": true,
-          "format": "table"
-        }
-      ],
-      "transformations": [
-        {
-          "id": "merge",
-          "options": {}
-        },
-        {
-          "id": "organize",
-          "options": {
-            "excludeByName": {
-              "Time": true
-            },
-            "indexByName": {
-              "coherence_service": 0,
-              "name": 1,
-              "Value #A": 2,
-              "Value #B": 3,
-              "Value #C": 4,
-              "Value #D": 5,
-              "Value #E": 6,
-              "Value #F": 7
-            },
-            "renameByName": {
-              "coherence_service": "Service",
-              "name": "Cache",
-              "Value #A": "Entries",
-              "Value #B": "Data size",
-              "Value #C": "Gets / s",
-              "Value #D": "Puts / s",
-              "Value #E": "Removes / s",
-              "Value #F": "Hit ratio"
-            }
-          }
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "custom": {
-            "align": "auto",
-            "cellOptions": {
-              "type": "auto"
-            },
-            "inspect": false,
-            "filterable": true
-          },
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "mappings": []
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Data size"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "bytes"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Gets / s"
-            },
-            "properties": [
-              {
-                "id": "decimals",
-                "value": 1
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Puts / s"
-            },
-            "properties": [
-              {
-                "id": "decimals",
-                "value": 1
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Removes / s"
-            },
-            "properties": [
-              {
-                "id": "decimals",
-                "value": 1
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Hit ratio"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "percentunit"
-              },
-              {
-                "id": "min",
-                "value": 0
-              },
-              {
-                "id": "max",
-                "value": 1
-              },
-              {
-                "id": "decimals",
-                "value": 1
-              },
-              {
-                "id": "thresholds",
-                "value": {
-                  "mode": "absolute",
-                  "steps": [
-                    {
-                      "color": "red",
-                      "value": null
-                    },
-                    {
-                      "color": "orange",
-                      "value": 0.5
-                    },
-                    {
-                      "color": "green",
-                      "value": 0.8
-                    }
-                  ]
-                }
-              },
-              {
-                "id": "custom.cellOptions",
-                "value": {
-                  "type": "gauge",
-                  "mode": "basic",
-                  "valueDisplayMode": "text"
-                }
-              }
-            ]
-          }
-        ]
-      },
-      "options": {
-        "showHeader": true,
-        "cellHeight": "sm",
-        "footer": {
-          "show": false,
-          "reducer": [
-            "sum"
-          ],
-          "fields": "",
-          "countRows": false
-        },
-        "sortBy": [
-          {
-            "displayName": "Entries",
-            "desc": true
-          }
-        ]
-      },
-      "description": "Back-tier (storage) view of each cache. Rates are over the last 5 minutes. Removes / s comes from the StorageManager RemoveCount (remove, invoke, clear; expiry and evictions are not included)."
-    },
-    {
-      "type": "timeseries",
-      "title": "Cache operations / s",
-      "id": 20,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 40
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "refId": "A",
-          "expr": "sum(rate(coherence_cache_total_gets{cluster=\"$cluster\", tier=\"back\", coherence_service=~\"$service\", name=~\"$cache\"}[$__rate_interval]))",
-          "editorMode": "code",
-          "range": true,
-          "instant": false,
-          "legendFormat": "gets"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "refId": "B",
-          "expr": "sum(rate(coherence_cache_total_puts{cluster=\"$cluster\", tier=\"back\", coherence_service=~\"$service\", name=~\"$cache\"}[$__rate_interval]))",
-          "editorMode": "code",
-          "range": true,
-          "instant": false,
-          "legendFormat": "puts"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "refId": "C",
-          "expr": "sum(rate(coherence_cache_hits{cluster=\"$cluster\", tier=\"back\", coherence_service=~\"$service\", name=~\"$cache\"}[$__rate_interval]))",
-          "editorMode": "code",
-          "range": true,
-          "instant": false,
-          "legendFormat": "hits"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "refId": "D",
-          "expr": "sum(rate(coherence_cache_misses{cluster=\"$cluster\", tier=\"back\", coherence_service=~\"$service\", name=~\"$cache\"}[$__rate_interval]))",
-          "editorMode": "code",
-          "range": true,
-          "instant": false,
-          "legendFormat": "misses"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "refId": "E",
-          "expr": "sum(rate(coherence_storage_manager_remove_count{cluster=\"$cluster\", coherence_service=~\"$service\", cache=~\"$cache\"}[$__rate_interval]))",
-          "editorMode": "code",
-          "range": true,
-          "instant": false,
-          "legendFormat": "removes"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "ops",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "gradientMode": "opacity",
-            "showPoints": "never",
-            "pointSize": 4,
-            "spanNulls": false,
-            "lineInterpolation": "linear",
-            "axisPlacement": "auto",
-            "axisLabel": "",
-            "barAlignment": 0,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "mappings": [],
-          "min": 0
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "misses"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "mode": "fixed",
-                  "fixedColor": "red"
-                }
-              }
-            ]
-          }
-        ]
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": []
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "type": "timeseries",
-      "title": "Hit ratio - 10 lowest caches",
-      "id": 21,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 40
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "refId": "A",
-          "expr": "bottomk(10, sum by (name) (rate(coherence_cache_hits{cluster=\"$cluster\", tier=\"back\", coherence_service=~\"$service\", name=~\"$cache\"}[$__rate_interval])) / (sum by (name) (rate(coherence_cache_hits{cluster=\"$cluster\", tier=\"back\", coherence_service=~\"$service\", name=~\"$cache\"}[$__rate_interval])) + sum by (name) (rate(coherence_cache_misses{cluster=\"$cluster\", tier=\"back\", coherence_service=~\"$service\", name=~\"$cache\"}[$__rate_interval])) > 0))",
-          "editorMode": "code",
-          "range": true,
-          "instant": false,
-          "legendFormat": "{{name}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percentunit",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "gradientMode": "opacity",
-            "showPoints": "never",
-            "pointSize": 4,
-            "spanNulls": false,
-            "lineInterpolation": "linear",
-            "axisPlacement": "auto",
-            "axisLabel": "",
-            "barAlignment": 0,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "mappings": [],
-          "min": 0,
-          "max": 1
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": []
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "type": "timeseries",
-      "title": "Entries - top 10 caches",
-      "id": 22,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 0,
-        "y": 48
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "refId": "A",
-          "expr": "topk(10, sum by (name) (coherence_cache_size{cluster=\"$cluster\", tier=\"back\", coherence_service=~\"$service\", name=~\"$cache\"}))",
-          "editorMode": "code",
-          "range": true,
-          "instant": false,
-          "legendFormat": "{{name}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "gradientMode": "opacity",
-            "showPoints": "never",
-            "pointSize": 4,
-            "spanNulls": false,
-            "lineInterpolation": "linear",
-            "axisPlacement": "auto",
-            "axisLabel": "",
-            "barAlignment": 0,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "mappings": [],
-          "min": 0,
-          "decimals": 0
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": []
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "type": "timeseries",
-      "title": "Data size - top 10 caches",
-      "id": 23,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 8,
-        "y": 48
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "refId": "A",
-          "expr": "topk(10, sum by (name) (coherence_cache_units_bytes{cluster=\"$cluster\", tier=\"back\", coherence_service=~\"$service\", name=~\"$cache\"}))",
-          "editorMode": "code",
-          "range": true,
-          "instant": false,
-          "legendFormat": "{{name}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "bytes",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "gradientMode": "opacity",
-            "showPoints": "never",
-            "pointSize": 4,
-            "spanNulls": false,
-            "lineInterpolation": "linear",
-            "axisPlacement": "auto",
-            "axisLabel": "",
-            "barAlignment": 0,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "mappings": [],
-          "min": 0
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": []
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "type": "timeseries",
-      "title": "Evictions & events / s",
-      "id": 24,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 16,
-        "y": 48
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "refId": "A",
-          "expr": "sum(rate(coherence_storage_manager_eviction_count{cluster=\"$cluster\", coherence_service=~\"$service\", cache=~\"$cache\"}[$__rate_interval]))",
-          "editorMode": "code",
-          "range": true,
-          "instant": false,
-          "legendFormat": "evictions"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "refId": "B",
-          "expr": "sum(rate(coherence_storage_manager_events_dispatched{cluster=\"$cluster\", coherence_service=~\"$service\", cache=~\"$cache\"}[$__rate_interval]))",
-          "editorMode": "code",
-          "range": true,
-          "instant": false,
-          "legendFormat": "events dispatched"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "ops",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "gradientMode": "opacity",
-            "showPoints": "never",
-            "pointSize": 4,
-            "spanNulls": false,
-            "lineInterpolation": "linear",
-            "axisPlacement": "auto",
-            "axisLabel": "",
-            "barAlignment": 0,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "mappings": [],
-          "min": 0
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": []
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "type": "timeseries",
-      "title": "Slowest queries (max duration)",
-      "id": 25,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 56
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "refId": "A",
-          "expr": "topk(10, max by (coherence_service, cache) (coherence_storage_manager_max_query_duration_millis{cluster=\"$cluster\", coherence_service=~\"$service\", cache=~\"$cache\"}))",
-          "editorMode": "code",
-          "range": true,
-          "instant": false,
-          "legendFormat": "{{coherence_service}} / {{cache}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "ms",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "gradientMode": "opacity",
-            "showPoints": "never",
-            "pointSize": 4,
-            "spanNulls": false,
-            "lineInterpolation": "linear",
-            "axisPlacement": "auto",
-            "axisLabel": "",
-            "barAlignment": 0,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "mappings": [],
-          "min": 0
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": []
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "type": "timeseries",
-      "title": "Non-optimized queries / s",
-      "id": 26,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 56
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
-          },
-          "refId": "A",
-          "expr": "topk(10, sum by (coherence_service, cache) (rate(coherence_storage_manager_non_optimized_query_count{cluster=\"$cluster\", coherence_service=~\"$service\", cache=~\"$cache\"}[$__rate_interval])))",
-          "editorMode": "code",
-          "range": true,
-          "instant": false,
-          "legendFormat": "{{coherence_service}} / {{cache}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "ops",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "gradientMode": "opacity",
-            "showPoints": "never",
-            "pointSize": 4,
-            "spanNulls": false,
-            "lineInterpolation": "linear",
-            "axisPlacement": "auto",
-            "axisLabel": "",
-            "barAlignment": 0,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "mappings": [],
-          "min": 0
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": []
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "description": "Queries that could not use an index. Add indexes for the caches that show up here."
+      "id": 35
     },
     {
       "type": "row",
       "title": "Members & JVM",
-      "id": 27,
+      "id": 36,
       "collapsed": false,
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 64
+        "y": 78
       },
       "panels": []
     },
     {
       "type": "table",
-      "title": "Members",
-      "id": 28,
+      "title": "Members  (click a member to filter)",
+      "description": "",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
       },
       "gridPos": {
-        "h": 8,
+        "h": 10,
         "w": 24,
         "x": 0,
-        "y": 65
+        "y": 79
       },
       "targets": [
         {
@@ -2719,6 +4003,23 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "Member"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Filter on ${__value.raw}",
+                    "url": "/d/oracle-coherence-overview/oracle-coherence-cluster-overview?${__url_time_range}&${datasource:queryparam}&${cluster:queryparam}&${service:queryparam}&${cache:queryparam}&var-member=${__value.raw}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "Heap after GC"
             },
             "properties": [
@@ -2789,6 +4090,10 @@
                   "mode": "basic",
                   "valueDisplayMode": "text"
                 }
+              },
+              {
+                "id": "custom.width",
+                "value": 260
               }
             ]
           },
@@ -2801,6 +4106,14 @@
               {
                 "id": "unit",
                 "value": "percentunit"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 1
               },
               {
                 "id": "decimals",
@@ -2829,8 +4142,14 @@
               {
                 "id": "custom.cellOptions",
                 "value": {
-                  "type": "color-text"
+                  "type": "gauge",
+                  "mode": "basic",
+                  "valueDisplayMode": "text"
                 }
+              },
+              {
+                "id": "custom.width",
+                "value": 260
               }
             ]
           },
@@ -2859,7 +4178,7 @@
                     },
                     {
                       "color": "orange",
-                      "value": 0.05
+                      "value": 0.02
                     },
                     {
                       "color": "red",
@@ -2929,22 +4248,24 @@
             "desc": true
           }
         ]
-      }
+      },
+      "id": 37
     },
     {
-      "type": "timeseries",
-      "title": "Heap used after GC by member",
-      "id": 29,
+      "type": "status-history",
+      "title": "Heap used after GC per member",
+      "description": "Each cell = one minute. Orange >= 75 %, red >= 90 % of max heap still used after GC.",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
       },
       "gridPos": {
-        "h": 8,
+        "h": 9,
         "w": 12,
         "x": 0,
-        "y": 73
+        "y": 89
       },
+      "maxDataPoints": 60,
       "targets": [
         {
           "datasource": {
@@ -2963,32 +4284,7 @@
         "defaults": {
           "unit": "percentunit",
           "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "gradientMode": "opacity",
-            "showPoints": "never",
-            "pointSize": 4,
-            "spanNulls": false,
-            "lineInterpolation": "linear",
-            "axisPlacement": "auto",
-            "axisLabel": "",
-            "barAlignment": 0,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "thresholdsStyle": {
-              "mode": "dashed"
-            }
+            "mode": "thresholds"
           },
           "thresholds": {
             "mode": "absolute",
@@ -3008,37 +4304,50 @@
             ]
           },
           "mappings": [],
+          "decimals": 1,
+          "custom": {
+            "lineWidth": 0,
+            "fillOpacity": 85,
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            }
+          },
           "min": 0,
           "max": 1
         },
         "overrides": []
       },
       "options": {
+        "showValue": "never",
+        "rowHeight": 0.85,
+        "colWidth": 0.92,
         "legend": {
           "displayMode": "list",
           "placement": "bottom",
-          "showLegend": true,
-          "calcs": []
+          "showLegend": true
         },
         "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
+          "mode": "single",
+          "sort": "none"
         }
-      }
+      },
+      "id": 38
     },
     {
       "type": "timeseries",
-      "title": "Time spent in GC by member",
-      "id": 30,
+      "title": "Time spent in GC per member",
+      "description": "",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
       },
       "gridPos": {
-        "h": 8,
+        "h": 9,
         "w": 12,
         "x": 12,
-        "y": 73
+        "y": 89
       },
       "targets": [
         {
@@ -3062,13 +4371,13 @@
           },
           "custom": {
             "drawStyle": "line",
-            "lineWidth": 1,
-            "fillOpacity": 10,
+            "lineWidth": 2,
+            "fillOpacity": 18,
             "gradientMode": "opacity",
             "showPoints": "never",
             "pointSize": 4,
             "spanNulls": false,
-            "lineInterpolation": "linear",
+            "lineInterpolation": "smooth",
             "axisPlacement": "auto",
             "axisLabel": "",
             "barAlignment": 0,
@@ -3083,7 +4392,8 @@
             },
             "thresholdsStyle": {
               "mode": "dashed"
-            }
+            },
+            "axisSoftMin": 0
           },
           "thresholds": {
             "mode": "absolute",
@@ -3105,21 +4415,27 @@
       },
       "options": {
         "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
+          "displayMode": "table",
+          "placement": "right",
           "showLegend": true,
-          "calcs": []
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Last *",
+          "sortDesc": true
         },
         "tooltip": {
           "mode": "multi",
           "sort": "desc"
         }
-      }
+      },
+      "id": 39
     },
     {
       "type": "timeseries",
-      "title": "Process CPU by member",
-      "id": 31,
+      "title": "Process CPU per member",
+      "description": "",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
@@ -3128,7 +4444,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 81
+        "y": 98
       },
       "targets": [
         {
@@ -3152,13 +4468,13 @@
           },
           "custom": {
             "drawStyle": "line",
-            "lineWidth": 1,
-            "fillOpacity": 10,
+            "lineWidth": 2,
+            "fillOpacity": 18,
             "gradientMode": "opacity",
             "showPoints": "never",
             "pointSize": 4,
             "spanNulls": false,
-            "lineInterpolation": "linear",
+            "lineInterpolation": "smooth",
             "axisPlacement": "auto",
             "axisLabel": "",
             "barAlignment": 0,
@@ -3173,7 +4489,8 @@
             },
             "thresholdsStyle": {
               "mode": "off"
-            }
+            },
+            "axisSoftMin": 0
           },
           "thresholds": {
             "mode": "absolute",
@@ -3201,12 +4518,13 @@
           "mode": "multi",
           "sort": "desc"
         }
-      }
+      },
+      "id": 40
     },
     {
       "type": "timeseries",
       "title": "Network health (worst member)",
-      "id": 32,
+      "description": "Below ~99 % usually means packet loss or an overloaded member or network.",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
@@ -3215,7 +4533,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 81
+        "y": 98
       },
       "targets": [
         {
@@ -3251,13 +4569,13 @@
           },
           "custom": {
             "drawStyle": "line",
-            "lineWidth": 1,
-            "fillOpacity": 10,
+            "lineWidth": 2,
+            "fillOpacity": 18,
             "gradientMode": "opacity",
             "showPoints": "never",
             "pointSize": 4,
             "spanNulls": false,
-            "lineInterpolation": "linear",
+            "lineInterpolation": "smooth",
             "axisPlacement": "auto",
             "axisLabel": "",
             "barAlignment": 0,
@@ -3285,9 +4603,40 @@
           },
           "mappings": [],
           "max": 1,
-          "decimals": 2
+          "decimals": 1
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "publisher success"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "receiver success"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
@@ -3301,12 +4650,12 @@
           "sort": "desc"
         }
       },
-      "description": "Below ~0.99 usually means packet loss or an overloaded member/network."
+      "id": 41
     },
     {
       "type": "timeseries",
       "title": "Guardian recoveries & terminations",
-      "id": 33,
+      "description": "",
       "datasource": {
         "type": "prometheus",
         "uid": "${datasource}"
@@ -3315,7 +4664,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 81
+        "y": 98
       },
       "targets": [
         {
@@ -3351,13 +4700,13 @@
           },
           "custom": {
             "drawStyle": "bars",
-            "lineWidth": 1,
-            "fillOpacity": 80,
+            "lineWidth": 2,
+            "fillOpacity": 70,
             "gradientMode": "none",
             "showPoints": "never",
             "pointSize": 4,
             "spanNulls": false,
-            "lineInterpolation": "linear",
+            "lineInterpolation": "smooth",
             "axisPlacement": "auto",
             "axisLabel": "",
             "barAlignment": 0,
@@ -3372,7 +4721,8 @@
             },
             "thresholdsStyle": {
               "mode": "off"
-            }
+            },
+            "axisSoftMin": 0
           },
           "thresholds": {
             "mode": "absolute",
@@ -3431,476 +4781,487 @@
           "mode": "multi",
           "sort": "desc"
         }
-      }
+      },
+      "id": 42
     },
     {
       "type": "row",
       "title": "Proxies & persistence",
-      "id": 34,
-      "collapsed": false,
+      "id": 43,
+      "collapsed": true,
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 89
+        "y": 106
       },
-      "panels": []
-    },
-    {
-      "type": "timeseries",
-      "title": "Proxy connections by service",
-      "id": 35,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 0,
-        "y": 90
-      },
-      "targets": [
+      "panels": [
         {
+          "type": "timeseries",
+          "title": "Proxy connections by service",
+          "description": "",
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "refId": "A",
-          "expr": "sum by (name) (coherence_connection_manager_connection_count{cluster=\"$cluster\"})",
-          "editorMode": "code",
-          "range": true,
-          "instant": false,
-          "legendFormat": "{{name}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": {
-            "mode": "palette-classic"
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 0,
+            "y": 107
           },
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "gradientMode": "opacity",
-            "showPoints": "never",
-            "pointSize": 4,
-            "spanNulls": false,
-            "lineInterpolation": "linear",
-            "axisPlacement": "auto",
-            "axisLabel": "",
-            "barAlignment": 0,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "refId": "A",
+              "expr": "sum by (name) (coherence_connection_manager_connection_count{cluster=\"$cluster\"})",
+              "editorMode": "code",
+              "range": true,
+              "instant": false,
+              "legendFormat": "{{name}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "fillOpacity": 18,
+                "gradientMode": "opacity",
+                "showPoints": "never",
+                "pointSize": 4,
+                "spanNulls": false,
+                "lineInterpolation": "smooth",
+                "axisPlacement": "auto",
+                "axisLabel": "",
+                "barAlignment": 0,
+                "stacking": {
+                  "mode": "none",
+                  "group": "A"
+                },
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                },
+                "axisSoftMin": 0
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  }
+                ]
+              },
+              "mappings": [],
+              "min": 0,
+              "decimals": 0
             },
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true,
+              "calcs": []
             },
-            "thresholdsStyle": {
-              "mode": "off"
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
             }
           },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "mappings": [],
-          "min": 0,
-          "decimals": 0
+          "id": 44
         },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": []
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "type": "timeseries",
-      "title": "Proxy throughput",
-      "id": 36,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 8,
-        "y": 90
-      },
-      "targets": [
         {
+          "type": "timeseries",
+          "title": "Proxy throughput",
+          "description": "",
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "refId": "A",
-          "expr": "sum(rate(coherence_connection_manager_total_bytes_sent{cluster=\"$cluster\"}[$__rate_interval]))",
-          "editorMode": "code",
-          "range": true,
-          "instant": false,
-          "legendFormat": "sent"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 8,
+            "y": 107
           },
-          "refId": "B",
-          "expr": "sum(rate(coherence_connection_manager_total_bytes_received{cluster=\"$cluster\"}[$__rate_interval]))",
-          "editorMode": "code",
-          "range": true,
-          "instant": false,
-          "legendFormat": "received"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Bps",
-          "color": {
-            "mode": "palette-classic"
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "refId": "A",
+              "expr": "sum(rate(coherence_connection_manager_total_bytes_sent{cluster=\"$cluster\"}[$__rate_interval]))",
+              "editorMode": "code",
+              "range": true,
+              "instant": false,
+              "legendFormat": "sent"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "refId": "B",
+              "expr": "sum(rate(coherence_connection_manager_total_bytes_received{cluster=\"$cluster\"}[$__rate_interval]))",
+              "editorMode": "code",
+              "range": true,
+              "instant": false,
+              "legendFormat": "received"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "Bps",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "fillOpacity": 18,
+                "gradientMode": "opacity",
+                "showPoints": "never",
+                "pointSize": 4,
+                "spanNulls": false,
+                "lineInterpolation": "smooth",
+                "axisPlacement": "auto",
+                "axisLabel": "",
+                "barAlignment": 0,
+                "stacking": {
+                  "mode": "none",
+                  "group": "A"
+                },
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                },
+                "axisSoftMin": 0
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  }
+                ]
+              },
+              "mappings": [],
+              "min": 0
+            },
+            "overrides": []
           },
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "gradientMode": "opacity",
-            "showPoints": "never",
-            "pointSize": 4,
-            "spanNulls": false,
-            "lineInterpolation": "linear",
-            "axisPlacement": "auto",
-            "axisLabel": "",
-            "barAlignment": 0,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true,
+              "calcs": []
             },
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "thresholdsStyle": {
-              "mode": "off"
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
             }
           },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "mappings": [],
-          "min": 0
+          "id": 45
         },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": []
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "type": "timeseries",
-      "title": "Proxy outgoing byte backlog",
-      "id": 37,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 8,
-        "x": 16,
-        "y": 90
-      },
-      "targets": [
         {
+          "type": "timeseries",
+          "title": "Proxy outgoing byte backlog",
+          "description": "Growing backlog = Extend clients are not reading fast enough.",
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "refId": "A",
-          "expr": "sum by (name) (coherence_connection_manager_outgoing_byte_backlog{cluster=\"$cluster\"})",
-          "editorMode": "code",
-          "range": true,
-          "instant": false,
-          "legendFormat": "{{name}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "bytes",
-          "color": {
-            "mode": "palette-classic"
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 16,
+            "y": 107
           },
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "gradientMode": "opacity",
-            "showPoints": "never",
-            "pointSize": 4,
-            "spanNulls": false,
-            "lineInterpolation": "linear",
-            "axisPlacement": "auto",
-            "axisLabel": "",
-            "barAlignment": 0,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "refId": "A",
+              "expr": "sum by (name) (coherence_connection_manager_outgoing_byte_backlog{cluster=\"$cluster\"})",
+              "editorMode": "code",
+              "range": true,
+              "instant": false,
+              "legendFormat": "{{name}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "bytes",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "fillOpacity": 18,
+                "gradientMode": "opacity",
+                "showPoints": "never",
+                "pointSize": 4,
+                "spanNulls": false,
+                "lineInterpolation": "smooth",
+                "axisPlacement": "auto",
+                "axisLabel": "",
+                "barAlignment": 0,
+                "stacking": {
+                  "mode": "none",
+                  "group": "A"
+                },
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                },
+                "axisSoftMin": 0
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  }
+                ]
+              },
+              "mappings": [],
+              "min": 0
             },
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true,
+              "calcs": []
             },
-            "thresholdsStyle": {
-              "mode": "off"
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
             }
           },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "mappings": [],
-          "min": 0
+          "id": 46
         },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": []
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "description": "Growing backlog = Extend clients are not reading fast enough."
-    },
-    {
-      "type": "timeseries",
-      "title": "Persistence active space used",
-      "id": 38,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 98
-      },
-      "targets": [
         {
+          "type": "timeseries",
+          "title": "Persistence active space used",
+          "description": "",
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "refId": "A",
-          "expr": "sum by (name) (coherence_service_persistence_active_space_used{cluster=\"$cluster\", name=~\"$service\"})",
-          "editorMode": "code",
-          "range": true,
-          "instant": false,
-          "legendFormat": "{{name}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "bytes",
-          "color": {
-            "mode": "palette-classic"
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 115
           },
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "gradientMode": "opacity",
-            "showPoints": "never",
-            "pointSize": 4,
-            "spanNulls": false,
-            "lineInterpolation": "linear",
-            "axisPlacement": "auto",
-            "axisLabel": "",
-            "barAlignment": 0,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "refId": "A",
+              "expr": "sum by (name) (coherence_service_persistence_active_space_used{cluster=\"$cluster\", name=~\"$service\"})",
+              "editorMode": "code",
+              "range": true,
+              "instant": false,
+              "legendFormat": "{{name}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "bytes",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "fillOpacity": 18,
+                "gradientMode": "opacity",
+                "showPoints": "never",
+                "pointSize": 4,
+                "spanNulls": false,
+                "lineInterpolation": "smooth",
+                "axisPlacement": "auto",
+                "axisLabel": "",
+                "barAlignment": 0,
+                "stacking": {
+                  "mode": "none",
+                  "group": "A"
+                },
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                },
+                "axisSoftMin": 0
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  }
+                ]
+              },
+              "mappings": [],
+              "min": 0
             },
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true,
+              "calcs": []
             },
-            "thresholdsStyle": {
-              "mode": "off"
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
             }
           },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "mappings": [],
-          "min": 0
+          "id": 47
         },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": []
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "type": "timeseries",
-      "title": "Persistence latency",
-      "id": 39,
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${datasource}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 98
-      },
-      "targets": [
         {
+          "type": "timeseries",
+          "title": "Persistence latency",
+          "description": "",
           "datasource": {
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "refId": "A",
-          "expr": "max by (name) (coherence_service_persistence_latency_max{cluster=\"$cluster\", name=~\"$service\"})",
-          "editorMode": "code",
-          "range": true,
-          "instant": false,
-          "legendFormat": "{{name}} - max"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${datasource}"
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 115
           },
-          "refId": "B",
-          "expr": "max by (name) (coherence_service_persistence_latency_average{cluster=\"$cluster\", name=~\"$service\"})",
-          "editorMode": "code",
-          "range": true,
-          "instant": false,
-          "legendFormat": "{{name}} - avg"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "ms",
-          "color": {
-            "mode": "palette-classic"
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "refId": "A",
+              "expr": "max by (name) (coherence_service_persistence_latency_max{cluster=\"$cluster\", name=~\"$service\"})",
+              "editorMode": "code",
+              "range": true,
+              "instant": false,
+              "legendFormat": "{{name}} - max"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "refId": "B",
+              "expr": "max by (name) (coherence_service_persistence_latency_average{cluster=\"$cluster\", name=~\"$service\"})",
+              "editorMode": "code",
+              "range": true,
+              "instant": false,
+              "legendFormat": "{{name}} - avg"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ms",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "fillOpacity": 18,
+                "gradientMode": "opacity",
+                "showPoints": "never",
+                "pointSize": 4,
+                "spanNulls": false,
+                "lineInterpolation": "smooth",
+                "axisPlacement": "auto",
+                "axisLabel": "",
+                "barAlignment": 0,
+                "stacking": {
+                  "mode": "none",
+                  "group": "A"
+                },
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                },
+                "axisSoftMin": 0
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  }
+                ]
+              },
+              "mappings": [],
+              "min": 0
+            },
+            "overrides": []
           },
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "gradientMode": "opacity",
-            "showPoints": "never",
-            "pointSize": 4,
-            "spanNulls": false,
-            "lineInterpolation": "linear",
-            "axisPlacement": "auto",
-            "axisLabel": "",
-            "barAlignment": 0,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true,
+              "calcs": []
             },
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "thresholdsStyle": {
-              "mode": "off"
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
             }
           },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "mappings": [],
-          "min": 0
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true,
-          "calcs": []
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
+          "id": 48
         }
-      }
+      ]
     }
   ],
   "refresh": "30s",
@@ -3914,7 +5275,7 @@
     "list": [
       {
         "name": "datasource",
-        "label": "Prometheus",
+        "label": "Data source",
         "type": "datasource",
         "query": "prometheus",
         "current": {},
@@ -3983,7 +5344,7 @@
       },
       {
         "name": "cache",
-        "label": "Cache",
+        "label": "Cache (drill-down)",
         "type": "query",
         "datasource": {
           "type": "prometheus",
@@ -3996,16 +5357,12 @@
         },
         "refresh": 2,
         "sort": 1,
-        "multi": true,
+        "multi": false,
         "includeAll": true,
         "current": {
           "selected": true,
-          "text": [
-            "All"
-          ],
-          "value": [
-            "$__all"
-          ]
+          "text": "All",
+          "value": "$__all"
         },
         "options": [],
         "hide": 0,
@@ -4055,6 +5412,6 @@
   "timezone": "browser",
   "title": "Oracle Coherence - Cluster Overview",
   "uid": "oracle-coherence-overview",
-  "version": 2,
+  "version": 3,
   "weekStart": ""
 }
